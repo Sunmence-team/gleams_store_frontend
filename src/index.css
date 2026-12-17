@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+* {
+  font-family: "Montserrat", sans-serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
+.styled-scrollbar::-webkit-scrollbar {
+  @apply lg:w-2 w-1 h-1;
+}
+.styled-scrollbar::-webkit-scrollbar-thumb {
+  @apply bg-black/20 rounded-full;
+}
+@page {
+  size: 58mm auto;
+  margin: 0;
+}
+
+@media print {
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body * { visibility: hidden !important; }
+  #receipt-area, #receipt-area * { visibility: visible !important; }
+ 
+  #receipt-area {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 54mm !important;
+    height: auto !important;
+    margin: 0 auto !important; /* center horizontally */
+    padding: 0 0 10mm 0 !important;
+    page-break-inside: avoid !important;
+    overflow: visible !important;
+    transform: translateY(-1mm) !important;
+    transform-origin: top left !important;
+  }
+  
+}
+
+.back-red{
+  background: #e7000b;
+}
+.back-hover-red:hover{
+  background: #e7000b;
+}
