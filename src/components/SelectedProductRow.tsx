@@ -23,7 +23,7 @@
 
 // export default SelectedProductRow
 
-import { formatterUtility } from "../utilities/formatterutility";
+import { formatterUtility } from "../helpers/formatterutility";
 
 interface SelectedProductRowProps {
   id: number;

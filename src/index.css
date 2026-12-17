@@ -16,6 +16,10 @@
   @apply text-primary font-bold text-3xl
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  @apply hidden;
+}
+
 .styled-scrollbar::-webkit-scrollbar {
   @apply lg:w-2 w-1 h-1;
 }

@@ -36,10 +36,10 @@ const Login = () => {
 
         if (user.role === "admin") {
           toast("Redirecting to admin dashboard...");
-          navigate("/adminhome");
+          navigate("/dashboard/admin/overview");
         } else {
-          toast("Redirecting to receptionist log...");
-          navigate("/home");
+          toast("Redirecting to staff dashboard...");
+          navigate("/dashboard/staff/overview");
         }
       } catch (err) {
         toast.error(

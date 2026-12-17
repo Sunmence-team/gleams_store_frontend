@@ -1,7 +1,8 @@
 import React, { useRef, useState } from "react";
 import { FaLocationDot, FaPhone } from "react-icons/fa6";
 import SelectedProductRow from "./SelectedProductRow";
-import { formatterUtility } from "../utilities/formatterutility";
+import { formatterUtility } from "../helpers/formatterutility";
+import FormattedInput from "./ui/FormattedInput";
 import { assets } from "../assets/assets";
 import { toast } from "sonner";
 import axios, { AxiosError } from "axios";
@@ -240,11 +241,12 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
         </div>
 
         {user?.role === "admin" && !isPrinting && (
-          <input
-            type="number"
+          <FormattedInput
+            name="discountPrice"
+            value={discountPrice}
+            onChange={(event) => setDiscountPrice(event.target.value)}
             className={`border w-full h-[40px] rounded-md border-black/30 indent-2 text-xs placeholder:font-medium`}
             placeholder="Specify discount amount here if it applies"
-            onChange={(e) => setDiscountPrice(Number(e.currentTarget.value))}
           />
         )}
 

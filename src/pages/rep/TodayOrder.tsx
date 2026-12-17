@@ -1,12 +1,7 @@
 import { useEffect, useState } from "react";
-import { formatterUtility } from "../../utilities/formatterutility";
-import { assets } from "../../assets/assets";
-import { Link } from "react-router-dom";
-import { FaStoreAlt } from "react-icons/fa";
+import { formatterUtility } from "../../helpers/formatterutility";
 import axios from "axios";
 import { toast } from "sonner";
-import { IoIosLogOut } from "react-icons/io";
-import { handleLogout } from "../../utilities/authHandler";
 
 const API_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -47,9 +42,9 @@ const TodayOrder = () => {
 
         console.log("response", response);
         if (response.status === 200) setOrderData(response.data);
-      } catch (error: any) {
+      } catch (error) {
         console.error("Error fetching today's orders:", error);
-        if (error.response?.status === 401) {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
           localStorage.removeItem("token");
           window.location.href = "/login";
         } else {
@@ -61,7 +56,7 @@ const TodayOrder = () => {
     };
 
     fetchTodayOrders();
-  }, []);
+  }, [token]);
 
   const filteredProducts = orderData?.orders?.filter((order) => {
     console.log("order", order);
@@ -83,42 +78,27 @@ const TodayOrder = () => {
   };
 
   return (
-    <div className="md:pt-[64px] pt-[74px]">
-      <header className="bg-white fixed left-0 top-0 z-99 w-full flex flex-col gap-4 items-center justify-between shadow-md border-b border-black/20 py-4 md:px-8 px-4">
-        <div className="w-full flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <img src={assets.logo} alt="gleams logo" className="w-10 mx-auto" />
-            <h4 className="text-lg font-bold leading-4">Crown Store</h4>
-          </div>
-          <input
-            type="search"
-            name="searchQuery"
-            id="searchQuery"
-            placeholder="Search by order-id..."
-            value={searchQuery}
-            className="w-1/2 py-2 border border-black/30 outline-0 indent-3 rounded-md"
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          <div className="flex items-center gap-4">
-            <Link
-              to={"/home"}
-              className="bg-black text-white flex items-center gap-2 p-2 rounded-md"
-            >
-              <FaStoreAlt />
-              <span>Shop</span>
-            </Link>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="back-red text-white flex items-center gap-2 p-2 rounded-md"
-            >
-              <IoIosLogOut />
-              <span>Logout</span>
-            </button>
-          </div>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold text-gray-900">
+            Orders Processed
+          </h1>
+          <p className="mt-1 text-sm text-gray-500">
+            Orders processed by staff today.
+          </p>
         </div>
-      </header>
-      <div className="bg-yellow-50/20 md:p-8 p-4 flex lg:flex-row flex-col items-start gap-8 justify-between">
+        <input
+          type="search"
+          name="searchQuery"
+          id="searchQuery"
+          placeholder="Search by order ID..."
+          value={searchQuery}
+          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none sm:w-72"
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+      </div>
+      <div className="flex flex-col items-start justify-between gap-8 lg:flex-row">
         <div className="lg:w-1/4 w-full grid lg:grid-cols-1 md:grid-cols-2 gap-6">
           <Card
             label={"Product Sold Count"}

@@ -1,106 +1,85 @@
-import React, { useState } from "react";
-import { NavLink } from "react-router-dom";
+import type { Dispatch, SetStateAction } from "react";
+import { NavLink, Link } from "react-router-dom";
 import { FiLogOut } from "react-icons/fi";
-import { MdSettings } from "react-icons/md";
+import { FaStore } from "react-icons/fa";
 import { navItems } from "../../lib/navItems";
-import Modal from "../modal/Modal";
 import { useUser } from "../../hooks/useUser";
 
-const Sidebar = ({
-  setIsOpen,
-}: {
-  setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
-}) => {
-  const [showLogOutModal, setShowLogOutModal] = useState<boolean>(false);
-  const { role, logout } = useUser();
+interface SidebarProps {
+  isOpen: boolean;
+  setIsOpen: Dispatch<SetStateAction<boolean>>;
+}
 
-  const filteredLinks = navItems.filter((navItem) =>
-    navItem.role
-      .map((r) => r.toLowerCase())
-      .includes(role?.toLowerCase() ?? ""),
+const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
+  const { role, logout } = useUser();
+  const normalizedRole = role?.toLowerCase();
+  const filteredItems = navItems.filter((item) =>
+    item.roles.includes(normalizedRole ?? ""),
   );
 
   return (
-    <div className="bg-white border-r border-primary/10 lg:w-full md:w-3/5 w-4/5 h-full px-2 py-4 md:pt-0 pt-8 flex flex-col">
-      <ul className="px-4 lg:mt-4 mt-8 flex flex-col gap-2 h-4/5 overflow-y-scroll no-scrollbar pb-6">
-        {filteredLinks.map((item, index) => {
-          return (
+    <>
+      {isOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation menu"
+          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+          onClick={() => setIsOpen(false)}
+        />
+      )}
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex md:w-[20%] w-full shrink-0 flex-col border-r border-gray-200 bg-primary rounded-2xl transition-transform lg:sticky lg:top-0 lg:h-full lg:translate-x-0 ${
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <Link
+          to="/order"
+          className="flex h-16 items-center justify-center gap-3 border-b border-secondary/40 px-5"
+          onClick={() => setIsOpen(false)}
+        >
+          <span className="text-xl font-bold text-secondary">Gleams</span>
+        </Link>
+
+        <nav className="flex-1 flex flex-col gap-2 overflow-y-auto p-3">
+          {filteredItems.map(({ name, path, icon: Icon }) => (
             <NavLink
-              key={index}
-              to={item.path!}
-              className={({
-                isActive,
-              }) => `flex items-center gap-2 text-black transition-all duration-300 border-0 hover:bg-white hover:font-semibold hover:text-primary hover:shadow-md px-4 py-2.5 rounded-md cursor-pointer text-[11px] ${
-                isActive
-                  ? "bg-white text-primary font-semibold shadow-md border border-primary/5"
-                  : ""
-              }
-              `}
+              key={path}
+              to={path}
               onClick={() => setIsOpen(false)}
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-lg px-3 py-3 text-sm transition ${
+                  isActive
+                    ? "bg-secondary font-semibold text-primary"
+                    : "text-white hover:text-primary hover:bg-secondary"
+                }`
+              }
             >
-              <span>
-                <item.icon size={13} />
-              </span>
-              <span>{item.name}</span>
+              <Icon size={17} />
+              <span>{name}</span>
             </NavLink>
-          );
-        })}
-      </ul>
+          ))}
+        </nav>
 
-      <ul className="px-2 pt-2 border-t border-tableHeading/20 flex flex-col gap-1 justify-end mt-auto">
-        <li>
-          <NavLink
-            to="/dashboard/settings"
-            className={({ isActive }) =>
-              `flex items-center gap-3 text-black transition-all duration-300 px-4 py-2.5 rounded-md border-0 cursor-pointer text-[11px] hover:bg-white hover:font-semibold hover:text-primary hover:shadow-md ${
-                isActive
-                  ? "bg-white text-primary font-semibold shadow-md border border-primary/5"
-                  : ""
-              }`
-            }
+        <div className="border-t border-secondary/40 p-3">
+          <Link
+            to="/order"
+            className="mb-2 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white hover:text-primary hover:bg-secondary"
+            onClick={() => setIsOpen(false)}
           >
-            <MdSettings size={13} />
-            <span>Settings</span>
-          </NavLink>
-        </li>
-
-        <li>
+            <FaStore size={17} aria-hidden="true" />
+            <span>Buyer order entry</span>
+          </Link>
           <button
-            onClick={() => setShowLogOutModal(true)}
-            className="flex items-center gap-3 text-black transition-all duration-300 px-4 py-2.5 rounded-md cursor-pointer text-[11px] hover:bg-white hover:font-semibold hover:text-primary hover:shadow-md w-full text-left"
+            type="button"
+            onClick={logout}
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-white hover:bg-tertiary cursor-pointer"
           >
-            <FiLogOut size={13} />
+            <FiLogOut size={17} />
             <span>Logout</span>
           </button>
-        </li>
-      </ul>
-
-      {showLogOutModal && (
-        <Modal onClose={() => setShowLogOutModal(false)} customMode>
-          <div className="flex items-center flex-col bg-white rounded-xl py-6 px-8">
-            <h3 className="font-medium text-lg text-red-700">
-              Are you sure you want to logout?
-            </h3>
-            <div className="flex w-full mt-8 items-center gap-6">
-              <button
-                type="button"
-                onClick={() => setShowLogOutModal(false)}
-                className="bg-secondary text-xs rounded-md font-medium border border-primary/10 w-1/2 h-10 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={logout}
-                className="bg-red-500 text-xs rounded-md font-medium text-white w-1/2 h-10 cursor-pointer"
-              >
-                Yes, Logout
-              </button>
-            </div>
-          </div>
-        </Modal>
-      )}
-    </div>
+        </div>
+      </aside>
+    </>
   );
 };
 

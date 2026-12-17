@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios';
 import { toast } from 'sonner';
-import Layout from '../../layout/Layout';
-
-const API_URL = import.meta.env.VITE_API_BASE_URL
 
 interface OrderProduct {
   item_price: string;
@@ -71,7 +68,7 @@ const AllOrder = () => {
   }, []);
 
   return (
-    <Layout>
+    <>
       <div className=''>
         <div className='flex lg:flex-row flex-col items-start gap-8 justify-between'>
           
@@ -199,7 +196,7 @@ const AllOrder = () => {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
   )
 }
 
