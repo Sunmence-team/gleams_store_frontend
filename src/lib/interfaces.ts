@@ -74,8 +74,8 @@ export interface UserProps {
   name: string;
   username: string;
   role: string;
-  created_at: string;
-  updated_at: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface BankProps {

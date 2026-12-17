@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { assets } from "../../assets/assets.ts";
 import { IoEyeOffOutline, IoEyeOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
-import api from "../../helpers/api.tsx";
+import { getErrorMessage } from "../../helpers/api";
+import { useLogin } from "../../hooks/useLogin";
+import { useUser } from "../../hooks/useUser";
 
 const Login = () => {
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const navigate = useNavigate();
+  const { login } = useUser();
+  const loginMutation = useLogin();
 
   const formik = useFormik({
     initialValues: {
@@ -26,44 +29,22 @@ const Login = () => {
       setSubmitting(true);
 
       try {
-        const response = await api.post(`/api/login`, values, {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
+        const { token, user } = await loginMutation.mutateAsync(values);
+        login(token, user, user.role);
+        toast.success("Login successful");
+        toast.dismiss();
 
-        console.log("Login response:", response);
-
-        if (response.status === 200) {
-          const { token, user } = response.data;
-          localStorage.setItem("token", token);
-          localStorage.setItem("role", user.role);
-          localStorage.setItem("user", JSON.stringify(user));
-          toast.success("Login successful");
-
-          // Clear any existing toasts
-          toast.dismiss();
-
-          // Role-based redirection
-          if (user.role === "admin") {
-            toast("Redirecting to admin dashboard...");
-            navigate("/adminhome");
-          } else {
-            toast("Redirecting to receptionist log...");
-            navigate("/home");
-          }
+        if (user.role === "admin") {
+          toast("Redirecting to admin dashboard...");
+          navigate("/adminhome");
+        } else {
+          toast("Redirecting to receptionist log...");
+          navigate("/home");
         }
       } catch (err) {
-        console.error("Login error:", err);
-        if (
-          axios.isAxiosError(err) &&
-          err.response &&
-          err.response.status === 401
-        ) {
-          toast.error(err.response.data.message || "Invalid credentials");
-        } else {
-          toast.error("Login failed. Please try again.");
-        }
+        toast.error(
+          getErrorMessage(err, "Login failed. Please try again."),
+        );
       } finally {
         setSubmitting(false);
       }
@@ -108,7 +89,7 @@ const Login = () => {
                 onBlur={formik.handleBlur}
                 className="w-full h-full border-0 outline-0 indent-3 pr-2"
               />
-              <button type="button" onClick={() => setIsVisible(!false)}>
+              <button type="button" onClick={() => setIsVisible(!isVisible)}>
                 {isVisible ? (
                   <IoEyeOutline size={20} />
                 ) : (

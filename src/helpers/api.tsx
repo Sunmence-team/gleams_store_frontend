@@ -24,7 +24,10 @@ export const setupInterceptors = (logout: () => void) => {
     (error) => {
       if (error.code === "ERR_NETWORK") {
         toast.error("No internet or server down");
-      } else if (error.response?.status === 401) {
+      } else if (
+        error.response?.status === 401 &&
+        error.config?.url !== "/api/login"
+      ) {
         toast.error("Session expired. Logging out...");
         logout();
       }
