@@ -69,22 +69,11 @@ export interface SearchableInputProps<T> {
   fetchOnEmpty?: boolean;
 }
 
-export interface SearchResult {
-  title: string;
-  url: string;
-  snippet: string;
-}
-
 export interface UserProps {
   id: number;
+  name: string;
   username: string;
-  first_name: string;
-  full_name: string;
-  last_name: string;
-  email: string;
-  is_admin: number;
   role: string;
-  enabled: number;
   created_at: string;
   updated_at: string;
 }

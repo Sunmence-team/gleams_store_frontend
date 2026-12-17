@@ -6,6 +6,16 @@
   font-style: normal;
 }
 
+@theme {
+  --color-primary: #029c33;
+  --color-secondary: #feff07;
+  --color-tertiary: #ff0501;
+}
+
+.nav-brand {
+  @apply text-primary font-bold text-3xl
+}
+
 .styled-scrollbar::-webkit-scrollbar {
   @apply lg:w-2 w-1 h-1;
 }

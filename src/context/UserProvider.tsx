@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import api, { setupInterceptors } from "../helpers/api";
 import axios from "axios";
-import type { UserProps } from "../lib/interfaces";
 import { UserContext } from "./UserContext";
+import type { UserProps } from "../lib/interfaces";
 
 interface userProviderProps {
   children: React.ReactNode;
