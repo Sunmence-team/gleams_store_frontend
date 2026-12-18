@@ -93,7 +93,7 @@ const ReusableTable = <T extends object>({
               return serial.toString().padStart(3, "0");
             },
             className:
-              "px-3 py-2 text-[10px] text-start whitespace-nowrap font-medium",
+              "px-3 py-2 text-xs text-start whitespace-nowrap font-medium",
           },
         ]
       : []),
@@ -110,7 +110,7 @@ const ReusableTable = <T extends object>({
               {columnsWithSN.map((col, idx) => (
                 <th
                   key={col.key ?? idx}
-                  className={`px-3 py-1 text-[10px] font-medium text-tableHeading text-start border-x border-primary/10 first:border-s-0 last:border-e-0 whitespace-nowrap ${col.tableHeadingClassName}`}
+                  className={`px-3 py-1 text-xs font-medium text-tableHeading text-start border-x border-primary/10 first:border-s-0 last:border-e-0 whitespace-nowrap ${col.tableHeadingClassName}`}
                 >
                   {col.label}
                 </th>
@@ -132,7 +132,7 @@ const ReusableTable = <T extends object>({
               <tr className="h-12 border-y border-primary/10">
                 <td
                   colSpan={columnsWithSN.length}
-                  className="px-3 py-1 text-[10px] text-center"
+                  className="px-3 py-1 text-xs text-center"
                 >
                   {typeof error === "string"
                     ? error
@@ -145,7 +145,7 @@ const ReusableTable = <T extends object>({
               <tr className="h-11 border-y border-primary/10">
                 <td
                   colSpan={columnsWithSN.length}
-                  className="px-3 py-1 text-[10px] text-center"
+                  className="px-3 py-1 text-xs text-center"
                 >
                   No data found.
                 </td>
@@ -165,7 +165,7 @@ const ReusableTable = <T extends object>({
                       key={col.key ?? idx}
                       className={
                         col.className ||
-                        "px-3 py-1 text-[10px] whitespace-nowrap text-tableData font-medium border-x border-primary/10 first:border-s-0 last:border-e-0"
+                        "px-3 py-1 text-xs whitespace-nowrap text-tableData font-medium border-x border-primary/10 first:border-s-0 last:border-e-0"
                       }
                     >
                       {col.render

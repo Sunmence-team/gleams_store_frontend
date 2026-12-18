@@ -2,12 +2,9 @@ import React, { useRef, useState } from "react";
 import { FaLocationDot, FaPhone } from "react-icons/fa6";
 import SelectedProductRow from "./SelectedProductRow";
 import { formatterUtility } from "../helpers/formatterutility";
-import FormattedInput from "./ui/FormattedInput";
-import { assets } from "../assets/assets";
 import { toast } from "sonner";
-import axios, { AxiosError } from "axios";
-
-const API_URL = import.meta.env.VITE_API_BASE_URL;
+import { getErrorMessage } from "../helpers/api";
+import { useCreateOrder } from "../hooks/useCreateOrder";
 
 interface CartItem {
   id: number;
@@ -24,23 +21,19 @@ interface CartProps {
   handleRemoveFromCart: (id: number) => void;
 }
 
-interface OrderResponse {
-  message: string;
-  order_id: string;
-}
-
 interface User {
-  id: string;
-  role: string;
   username: string;
 }
 
 const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
   const receiptRef = useRef<HTMLDivElement | null>(null);
   const [isPrinting, setIsPrinting] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
   const [orderId, setOrderId] = useState<string>("");
-  const [discountPrice, setDiscountPrice] = useState<number>(0);
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedDiscount, setAppliedDiscount] = useState<number | null>(null);
+  const [serverTotal, setServerTotal] = useState<number | null>(null);
+  const createOrderMutation = useCreateOrder();
+  const isProcessing = createOrderMutation.isPending;
 
   const date = new Date().toLocaleDateString();
   const time = new Date().toLocaleTimeString();
@@ -53,9 +46,23 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
     0,
   );
   const tax = 0;
+  const orderTotal =
+    serverTotal ??
+    (appliedDiscount !== null
+      ? subTotalPrice + tax - appliedDiscount
+      : couponCode.trim()
+        ? null
+        : subTotalPrice + tax);
+
+  const resetOrder = () => {
+    handleClearCart();
+    setCouponCode("");
+    setOrderId("");
+    setAppliedDiscount(null);
+    setServerTotal(null);
+  };
 
   const handleConfirmAndPrint = async () => {
-    setIsProcessing(true);
     if (cart.length === 0) {
       toast.error("Cart is empty. Please add items before confirming.");
       return;
@@ -70,62 +77,56 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
       return;
     }
 
+    const normalizedCouponCode = couponCode.trim().toUpperCase();
+    if (normalizedCouponCode && normalizedCouponCode.length !== 6) {
+      toast.error("Coupon codes must be exactly 6 characters.");
+      return;
+    }
+
     const loadingToast = toast.loading("Processing order...");
 
-    const payload = {
-      items: cart.map((item) => ({
-        product_id: item.id,
-        quantity: item.quantity,
-      })),
-      issued_by: user?.username,
-      discount: discountPrice,
-    };
-
     try {
-      const orderResponse = await axios.post<OrderResponse>(
-        `${API_URL}/api/order`,
-        payload,
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        },
+      const orderResponse = await createOrderMutation.mutateAsync({
+        items: cart.map((item) => ({
+          product_id: item.id,
+          quantity: item.quantity,
+        })),
+        coupon_code: normalizedCouponCode || null,
+      });
+
+      setOrderId(orderResponse.order_id);
+      const responseDiscount =
+        orderResponse.discount === undefined ||
+        orderResponse.discount === null
+          ? null
+          : Number(orderResponse.discount);
+      setAppliedDiscount(
+        responseDiscount !== null && Number.isFinite(responseDiscount)
+          ? responseDiscount
+          : null,
       );
-
-      console.log("Order response:", orderResponse.data);
-
-      setOrderId(orderResponse.data?.order_id);
+      const responseTotal =
+        orderResponse.total_amount === undefined ||
+        orderResponse.total_amount === null
+          ? null
+          : Number(orderResponse.total_amount);
+      setServerTotal(
+        responseTotal !== null && Number.isFinite(responseTotal)
+          ? responseTotal
+          : null,
+      );
       setIsPrinting(true);
       setTimeout(() => {
         toast.dismiss(loadingToast);
         window.print();
         setTimeout(() => {
-          handleClearCart();
+          resetOrder();
           setIsPrinting(false);
         }, 500);
       }, 800);
-    } catch (err) {
+    } catch (error) {
       toast.dismiss(loadingToast);
-
-      const error = err as AxiosError<{ message?: string }>;
-
-      console.error("Order or stock update error:", error);
-
-      if (error.response?.status === 401) {
-        toast.error("Session expired. Please login again.");
-        localStorage.removeItem("token");
-        setTimeout(() => {
-          window.location.href = "/";
-        }, 1500);
-      } else {
-        toast.error(
-          error.response?.data?.message ||
-            "Failed to process order or update stock",
-        );
-      }
-    } finally {
-      setIsProcessing(false);
+      toast.error(getErrorMessage(error, "Failed to process order"));
     }
   };
 
@@ -139,7 +140,7 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
     >
       {/* Background watermark */}
       <div className="absolute inset-0 -z-1 opacity-10 print:opacity-70 flex flex-col items-center justify-center">
-        <img src={assets.logo} alt="Crown store logo" className="w-[60%]" />
+        <h3 className="text-5xl font-extrabold">Gleams Store</h3>
       </div>
 
       <div className={`space-y-4`}>
@@ -147,13 +148,8 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
         <div
           className={`receipt-top flex gap-2 items-center justify-center text-center text-black border-b border-dashed ${isPrinting ? "border-t border-t-black/10 pb-4 !pt-2" : "pb-6"}`}
         >
-          <img
-            src={assets.logo}
-            alt="Crown store logo"
-            className={`${isPrinting ? "w-10 brightness-[0%] object-contain" : "w-8 object-cover"}`}
-          />
           <h4 className="text-lg font-semibold text-start leading-4">
-            Crown Global Store
+            Gleams Store
           </h4>
         </div>
 
@@ -183,7 +179,7 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
                 title="Clear cart"
                 type="button"
                 className="border border-black text-xs cursor-pointer px-4 py-1 rounded"
-                onClick={handleClearCart}
+                onClick={resetOrder}
               >
                 Clear
               </button>
@@ -233,21 +229,43 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
             <span>{formatterUtility(tax)}</span>
           </li>
           <li className="flex items-center justify-between">
-            <span className={`${isPrinting ? "text-[10px]" : "text-[10px]"}`}>
-              Discount
-            </span>
-            <span>{formatterUtility(discountPrice)}</span>
+            <span className="text-[10px]">Coupon Code</span>
+            <span>{couponCode || "—"}</span>
           </li>
+          {isPrinting && appliedDiscount !== null && (
+            <li className="flex items-center justify-between">
+              <span className="text-[10px]">Discount</span>
+              <span>{formatterUtility(appliedDiscount)}</span>
+            </li>
+          )}
         </div>
 
-        {user?.role === "admin" && !isPrinting && (
-          <FormattedInput
-            name="discountPrice"
-            value={discountPrice}
-            onChange={(event) => setDiscountPrice(event.target.value)}
-            className={`border w-full h-[40px] rounded-md border-black/30 indent-2 text-xs placeholder:font-medium`}
-            placeholder="Specify discount amount here if it applies"
-          />
+        {!isPrinting && (
+          <div className="space-y-1">
+            <label
+              htmlFor="couponCode"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Coupon code <span className="font-normal text-slate-500">(optional, 6 characters)</span>
+            </label>
+            <input
+              id="couponCode"
+              name="coupon_code"
+              type="text"
+              value={couponCode}
+              maxLength={6}
+              autoComplete="off"
+              disabled={isProcessing || cart.length === 0}
+              onChange={(event) =>
+                setCouponCode(event.target.value.toUpperCase().slice(0, 6))
+              }
+              className="h-10 w-full rounded-md border border-black/30 px-3 text-xs uppercase outline-none focus:border-primary disabled:bg-slate-100"
+              placeholder="Enter a 6-character coupon"
+            />
+            <p className="text-right text-[10px] text-slate-500">
+              {couponCode.length}/6
+            </p>
+          </div>
         )}
 
         {/* Grand Total */}
@@ -258,7 +276,11 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
         >
           <li className="flex items-center justify-between text-pryClr">
             <span>Total</span>
-            <h4>{formatterUtility(subTotalPrice + tax - discountPrice)}</h4>
+            <h4>
+              {orderTotal === null
+                ? "Calculated at checkout"
+                : formatterUtility(orderTotal)}
+            </h4>
           </li>
         </div>
 
@@ -287,7 +309,7 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
             }`}
           >
             <FaPhone size={12} />
-            <small className="leading-2 max-w-3/5">08136758977</small>
+            <small className="leading-2 max-w-3/5">0000-000-0000</small>
           </div>
           <div
             className={`flex gap-2 justify-center items-center mt-2 ${
@@ -296,8 +318,7 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
           >
             <FaLocationDot size={12} />
             <small className="leading-3 max-w-3/4 text-center">
-              No 1, Bisi omiyale Drive, Beside lapo microfinance bank,
-              West Bypass, Osogbo
+              Gleams Stores
             </small>
           </div>
         </div>
@@ -310,7 +331,7 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
             title="Finish Order"
             type="button"
             disabled={isProcessing}
-            className="bg-black text-white mt-4 px-4 py-2 cursor-pointer rounded-md text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-primary text-white mt-4 px-4 py-2 cursor-pointer rounded-md text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleConfirmAndPrint}
           >
             {isProcessing ? "Processing..." : "Confirm and Print"}

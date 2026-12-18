@@ -61,9 +61,7 @@ const ManageProducts = () => {
         <ActionCell
           rowId={product.id}
           onEdit={() => setProductToUpdate(product)}
-          onDelete={
-            () => setProductToDelete(product)
-          }
+          onDelete={() => setProductToDelete(product)}
         />
       ),
     },
@@ -107,7 +105,7 @@ const ManageProducts = () => {
               type="button"
               onClick={() => void refetch()}
               disabled={isLoading}
-              className="rounded-md bg-black px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50"
             >
               Refresh
             </button>

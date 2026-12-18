@@ -23,7 +23,7 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
         <button
           type="button"
           aria-label="Close navigation menu"
-          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+          className="fixed inset-0 z-30 bg-primary/40 lg:hidden"
           onClick={() => setIsOpen(false)}
         />
       )}

@@ -1,28 +1,3 @@
-// import React from 'react'
-// import { formatterUtility } from '../utilities/formatterutility'
-
-// interface SelectedProductRowProps {
-//   id: string;
-//   item: string;
-//   price: number;
-//   quantity: number;
-//   isPrinting: boolean;
-// }
-
-// const SelectedProductRow = ({ item, quantity, price, isPrinting }: SelectedProductRowProps) => {
-//   return (
-//     <div className={`flex items-center justify-between py-2 border-b border-b-black ${isPrinting ? "text-[10px]" : "text-xs"} last:border-b-0 last:pb-0 group hover:cursor-pointer transition-all duration-300`}>
-//         <div className="flex flex-col items-start justify-between w-2/3">
-//             <p className='line-clamp-1'>{item}</p>
-//             <h4 className='w-1/3 text-start'>{formatterUtility(Number(price)*Number(quantity))}</h4>
-//         </div>
-//         <small>X{quantity}</small>
-//     </div>
-//   )
-// }
-
-// export default SelectedProductRow
-
 import { formatterUtility } from "../helpers/formatterutility";
 
 interface SelectedProductRowProps {

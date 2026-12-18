@@ -5,7 +5,7 @@ export type OverviewCardsProps = {
   title: string;
   value: string | number;
   icon?: IconType;
-  icon2: IconType;
+  icon2?: IconType;
 };
 
 export interface TableColumnProps<T = unknown> {

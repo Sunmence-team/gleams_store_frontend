@@ -3,13 +3,14 @@ import { Toaster } from "sonner";
 import Login from "./pages/auth/Login";
 import Home from "./pages/Home";
 import TodayOrder from "./pages/rep/TodayOrder";
+import StaffOverview from "./pages/rep/Overview";
 import ManageProducts from "./pages/admin/ManageProducts";
 import AllOrder from "./pages/admin/AllOrder";
 import Overview from "./pages/admin/Overview";
 import ManageSalesReps from "./pages/admin/ManageSalesReps";
+import ManageCoupons from "./pages/admin/ManageCoupons";
 import Layout from "./layout/Layout";
 import ProtectedRoute from "./helpers/ProtectRoute";
-import DashboardPlaceholder from "./pages/DashboardPlaceholder";
 import { useUser } from "./hooks/useUser";
 
 const DashboardRedirect = () => {
@@ -48,15 +49,7 @@ function App() {
               path="admin/sales-reps"
               element={<ManageSalesReps />}
             />
-            <Route
-              path="admin/coupons"
-              element={
-                <DashboardPlaceholder
-                  title="Manage Coupons"
-                  description="Coupon management will be built here."
-                />
-              }
-            />
+            <Route path="admin/coupons" element={<ManageCoupons />} />
             <Route path="admin/orders" element={<AllOrder />} />
             
           </Route>
@@ -76,20 +69,13 @@ function App() {
           >
             <Route
               path="staff/overview"
-              element={
-                <DashboardPlaceholder
-                  title="Staff Overview"
-                  description="Your staff dashboard overview will be built here."
-                />
-              }
+              element={<StaffOverview />}
             />
             <Route path="staff/orders" element={<TodayOrder />} />
           </Route>
         </Route>
 
-        <Route path="/adminhome" element={<Navigate to="/dashboard/admin/products" replace />} />
         <Route path="/history" element={<Navigate to="/dashboard/admin/orders" replace />} />
-        <Route path="/today" element={<Navigate to="/dashboard/staff/orders" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

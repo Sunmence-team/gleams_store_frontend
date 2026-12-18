@@ -7,9 +7,9 @@ const Layout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   return (
-    <div className="h-screen bg-secondary/5 md:flex gap-4 p-4">
+    <div className="h-screen bg-primary/2 md:flex gap-6 p-4">
       <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
-      <div className="min-w-0 flex-1 space-y-6">
+      <div className="min-w-0 flex-1 space-y-6 h-full overflow-x-hidden no-scrollbar">
         <header className="sticky top-0 z-20 bg-white rounded-2xl px-4 lg:px-8">
           <TopNav onMenuClick={() => setIsSidebarOpen(true)} />
         </header>
