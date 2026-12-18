@@ -5,7 +5,7 @@ import { useOrders } from "../../hooks/useOrders";
 import ReusableTable from "../../utility/ReusableTable";
 import type { TableColumnProps } from "../../lib/interfaces";
 import type { Order } from "../../services/orderService";
-import { formatterUtility } from "../../helpers/formatterutility";
+import { formatterUtility } from "../../helpers/formatterUtility";
 
 const AllOrder = () => {
   const [month, setMonth] = useState("");

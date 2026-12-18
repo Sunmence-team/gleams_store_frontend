@@ -1,180 +1,156 @@
 import { useEffect, useState } from "react";
-import { formatterUtility } from "../../helpers/formatterutility";
-import axios from "axios";
 import { toast } from "sonner";
-
-const API_URL = import.meta.env.VITE_API_BASE_URL;
+import { getErrorMessage, default as api } from "../../helpers/api";
+import { formatterUtility } from "../../helpers/formatterUtility";
+import type { TableColumnProps } from "../../lib/interfaces";
+import ReusableTable from "../../utility/ReusableTable";
 
 interface OrderProduct {
   item_price: string;
   product_name: string;
   quantity: number;
 }
+
 interface Order {
   order_id: string;
-  items: OrderProduct[];
+  sold_by: string;
+  sold_by_username: string;
+  subtotal: string;
+  coupon_code: string | null;
+  discount: string;
   total_amount: string;
   created_at: string;
+  items: OrderProduct[];
 }
 
 interface TodayOrdersData {
   message: string;
+  total_items_sold: number;
+  total_amount_today: number;
   orders: Order[];
-  total_amount_made_today: number;
-  total_order: number;
 }
 
+const orderColumns: TableColumnProps<Order>[] = [
+  { key: "order_id", label: "Order ID" },
+  { key: "sold_by", label: "Processed by" },
+  {
+    key: "items",
+    label: "Items",
+    render: (order) => (
+      <div className="space-y-1">
+        {order.items.map((item, index) => (
+          <div key={`${order.order_id}-${item.product_name}-${index}`}>
+            {item.product_name} × {item.quantity}
+          </div>
+        ))}
+      </div>
+    ),
+  },
+  {
+    key: "subtotal",
+    label: "Subtotal",
+    render: (order) => formatterUtility(Number(order.subtotal)),
+  },
+  {
+    key: "coupon_code",
+    label: "Coupon",
+    render: (order) => order.coupon_code ?? "—",
+  },
+  {
+    key: "discount",
+    label: "Discount",
+    render: (order) => formatterUtility(Number(order.discount)),
+  },
+  {
+    key: "total_amount",
+    label: "Total",
+    render: (order) => formatterUtility(Number(order.total_amount)),
+  },
+  {
+    key: "created_at",
+    label: "Date",
+    render: (order) => order.created_at,
+  },
+];
+
 const TodayOrder = () => {
-  const token = localStorage.getItem("token");
   const [orderData, setOrderData] = useState<TodayOrdersData>();
-  const [ordersLoading, setOrdersLoading] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [ordersLoading, setOrdersLoading] = useState(true);
+  const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
+    let active = true;
+
     const fetchTodayOrders = async () => {
       setOrdersLoading(true);
+      setError(null);
       try {
-        const response = await axios.get(`${API_URL}/api/todayorder`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        console.log("response", response);
-        if (response.status === 200) setOrderData(response.data);
-      } catch (error) {
-        console.error("Error fetching today's orders:", error);
-        if (axios.isAxiosError(error) && error.response?.status === 401) {
-          localStorage.removeItem("token");
-          window.location.href = "/login";
-        } else {
-          toast.error("Failed to load today's orders");
-        }
+        const { data } = await api.get<TodayOrdersData>("/api/todayorder");
+        if (active) setOrderData(data);
+      } catch (requestError) {
+        if (!active) return;
+        setError(requestError);
+        toast.error(getErrorMessage(requestError, "Failed to load today's orders"));
       } finally {
-        setOrdersLoading(false);
+        if (active) setOrdersLoading(false);
       }
     };
 
-    fetchTodayOrders();
-  }, [token]);
-
-  const filteredProducts = orderData?.orders?.filter((order) => {
-    console.log("order", order);
-    console.log("order.order_id", order.order_id);
-    return searchQuery
-      ? order?.order_id.toLowerCase() === searchQuery.toLowerCase()
-      : orderData.orders;
-  });
-  console.log("searchQuery", searchQuery);
-  console.log("filteredProducts", filteredProducts);
-
-  const Card = ({ label, value }: { label: string; value: string }) => {
-    return (
-      <div className="w-full border border-black/20 rounded-md p-4 bg-amber-50 shadow">
-        <small className="font-medium text-gray-700">{label}</small>
-        <h3 className="text-5xl font-bold !font-[Raleway]">{value}</h3>
-      </div>
-    );
-  };
+    void fetchTodayOrders();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900">
-            Orders Processed
-          </h1>
-          <p className="mt-1 text-sm text-gray-500">
-            Orders processed by staff today.
+      <header>
+        <h1 className="text-2xl font-semibold text-gray-900">
+          Orders Processed
+        </h1>
+        <p className="mt-1 text-sm text-gray-500">
+          Summary of orders processed today.
+        </p>
+      </header>
+
+      <section className="grid gap-4 sm:grid-cols-2">
+        <div className="rounded-2xl border border-primary/10 bg-white p-5 shadow-sm">
+          <p className="text-sm font-medium text-tableHeading">
+            Items Sold Today
+          </p>
+          <p className="mt-2 text-3xl font-semibold text-tableData">
+            {orderData?.total_items_sold?.toLocaleString("en-NG") ?? "—"}
           </p>
         </div>
-        <input
-          type="search"
-          name="searchQuery"
-          id="searchQuery"
-          placeholder="Search by order ID..."
-          value={searchQuery}
-          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none sm:w-72"
-          onChange={(e) => setSearchQuery(e.target.value)}
+        <div className="rounded-2xl border border-primary/10 bg-white p-5 shadow-sm">
+          <p className="text-sm font-medium text-tableHeading">
+            Today's Sales
+          </p>
+          <p className="mt-2 text-3xl font-semibold text-tableData">
+            {orderData
+              ? formatterUtility(Number(orderData.total_amount_today))
+              : "—"}
+          </p>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-primary/10 bg-white p-4 shadow-sm">
+        <h2 className="mb-3 text-base font-semibold text-tableData">
+          Today's Orders
+        </h2>
+        <ReusableTable
+          columns={orderColumns}
+          data={orderData?.orders ?? []}
+          isLoading={ordersLoading}
+          error={
+            error
+              ? getErrorMessage(error, "Failed to load today's orders")
+              : null
+          }
+          hasPagination={false}
+          hasSerialNo={false}
         />
-      </div>
-      <div className="flex flex-col items-start justify-between gap-8 lg:flex-row">
-        <div className="lg:w-1/4 w-full grid lg:grid-cols-1 md:grid-cols-2 gap-6">
-          <Card
-            label={"Product Sold Count"}
-            value={formatterUtility(Number(orderData?.total_order), true)}
-          />
-          <Card
-            label={"Today's Sales"}
-            value={formatterUtility(Number(orderData?.total_amount_made_today))}
-          />
-        </div>
-        <div className="lg:w-3/4 w-full shadow-md">
-          <div className="bg-white p-6 rounded-lg shadow">
-            {ordersLoading ? (
-              <div className="flex justify-center items-center h-32">
-                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-accClrYellow"></div>
-              </div>
-            ) : (
-              <>
-                {orderData?.orders?.length === 0 ? (
-                  <div className="text-center py-8 text-gray-500">
-                    No orders found for today.
-                  </div>
-                ) : (
-                  <table className="w-full table-fixed divide-y divide-gray-200">
-                    <thead className="bg-gray-50">
-                      <tr>
-                        <th className="w-[15%] px-2 lg:px-4 py-3 text-left text-xs lg:text-sm font-medium text-gray-500 uppercase tracking-wider">
-                          Order ID
-                        </th>
-                        <th className="w-[25%] px-2 lg:px-4 py-3 text-left text-xs lg:text-sm font-medium text-gray-500 uppercase tracking-wider">
-                          Items
-                        </th>
-                        <th className="w-[10%] px-2 lg:px-4 py-3 text-left text-xs lg:text-sm font-medium text-gray-500 uppercase tracking-wider">
-                          Total Amount
-                        </th>
-                        <th className="w-[15%] px-2 lg:px-4 py-3 text-left text-xs lg:text-sm font-medium text-gray-500 uppercase tracking-wider">
-                          Date
-                        </th>
-                        <th className="w-[10%] px-2 lg:px-4 py-3 text-left text-xs lg:text-sm font-medium text-gray-500 uppercase tracking-wider">
-                          Time
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
-                      {filteredProducts?.map((item) => (
-                        <tr key={item.order_id}>
-                          <td className="px-2 lg:px-4 py-4 text-xs lg:text-sm font-medium text-gray-900">
-                            {item.order_id}
-                          </td>
-                          <td className="px-2 lg:px-4 py-4 text-xs lg:text-sm text-gray-500 break-words">
-                            {item?.items.map((product) => (
-                              <div>
-                                {product?.product_name} &nbsp; X
-                                {product.quantity}
-                              </div>
-                            ))}
-                          </td>
-                          <td className="px-2 lg:px-4 py-4 text-xs lg:text-sm text-gray-500">
-                            #{item.total_amount}
-                          </td>
-                          <td className="px-2 lg:px-4 py-4 text-xs lg:text-sm text-gray-500">
-                            {item.created_at.split(" ")[0]}
-                          </td>
-                          <td className="px-2 lg:px-4 py-4 text-xs lg:text-sm text-gray-500">
-                            {item.created_at.split(" ")[1]}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-              </>
-            )}
-          </div>
-        </div>
-      </div>
+      </section>
     </div>
   );
 };

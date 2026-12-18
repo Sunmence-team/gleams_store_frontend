@@ -9,7 +9,7 @@ import Cart from "../components/Cart.tsx";
 import { getErrorMessage } from "../helpers/api";
 import { useProducts } from "../hooks/useProducts";
 import type { TableColumnProps } from "../lib/interfaces";
-import { formatterUtility } from "../helpers/formatterutility";
+import { formatterUtility } from "../helpers/formatterUtility";
 import ReusableTable from "../utility/ReusableTable";
 
 interface ProductProps {

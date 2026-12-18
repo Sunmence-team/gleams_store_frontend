@@ -3,7 +3,7 @@ import OverviewCards from "../../components/cards/OverviewCards";
 import SalesTrend from "../../components/cards/SalesTrend";
 import ReusableTable from "../../utility/ReusableTable";
 import { getErrorMessage } from "../../helpers/api";
-import { formatterUtility } from "../../helpers/formatterutility";
+import { formatterUtility } from "../../helpers/formatterUtility";
 import { useUser } from "../../hooks/useUser";
 import { useStats } from "../../hooks/useStats";
 import type { TableColumnProps } from "../../lib/interfaces";

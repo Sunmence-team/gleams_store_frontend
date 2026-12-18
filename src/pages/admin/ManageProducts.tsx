@@ -9,7 +9,7 @@ import Modal from "../../components/modals/Modal";
 import ReusableTable from "../../utility/ReusableTable";
 import ProductForm from "./products/ProductForm";
 import type { Product } from "../../services/productService";
-import { formatterUtility } from "../../helpers/formatterutility";
+import { formatterUtility } from "../../helpers/formatterUtility";
 
 type EditableProduct = Pick<
   Product,

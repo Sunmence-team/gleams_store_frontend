@@ -5,7 +5,7 @@ import ConfirmDialog from "../../components/modals/ConfirmDialog";
 import FormattedInput from "../../components/ui/FormattedInput";
 import Modal from "../../components/modals/Modal";
 import { getErrorMessage } from "../../helpers/api";
-import { formatterUtility } from "../../helpers/formatterutility";
+import { formatterUtility } from "../../helpers/formatterUtility";
 import {
   useCoupons,
   useCreateCoupon,

@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import { FaLocationDot, FaPhone } from "react-icons/fa6";
 import SelectedProductRow from "./SelectedProductRow";
-import { formatterUtility } from "../helpers/formatterutility";
+import { formatterUtility } from "../helpers/formatterUtility";
 import { toast } from "sonner";
 import { getErrorMessage } from "../helpers/api";
 import { useCreateOrder } from "../hooks/useCreateOrder";

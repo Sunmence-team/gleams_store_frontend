@@ -1,4 +1,4 @@
-import { formatterUtility } from "../../helpers/formatterutility";
+import { formatterUtility } from "../../helpers/formatterUtility";
 import type { SalesDay } from "../../services/statsService";
 
 interface SalesTrendProps {

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { formatNumberWithCommas, unformatNumber } from "../../helpers/formatterutility";
+import { formatNumberWithCommas, unformatNumber } from "../../helpers/formatterUtility";
 
 interface FormattedInputProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value"> {

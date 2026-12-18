@@ -1,5 +1,5 @@
 import { FiDollarSign, FiPackage, FiShoppingBag, FiTrendingUp } from "react-icons/fi";
-import { formatterUtility } from "../../helpers/formatterutility";
+import { formatterUtility } from "../../helpers/formatterUtility";
 import { getErrorMessage } from "../../helpers/api";
 import { useStats } from "../../hooks/useStats";
 import type { TableColumnProps } from "../../lib/interfaces";
