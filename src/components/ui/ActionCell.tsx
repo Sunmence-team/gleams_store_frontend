@@ -143,7 +143,10 @@ const ActionCell: React.FC<ActionCellProps> = ({
             {otherActions.map((action, index) => (
               <button
                 key={index}
-                onClick={action.action}
+                onClick={() => {
+                  action.action();
+                  setOpen(false);
+                }}
                 className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 cursor-pointer border-t border-gray-50 text-xs"
               >
                 {action.icon && (

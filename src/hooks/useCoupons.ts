@@ -2,13 +2,21 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createCoupon,
   deleteCoupon,
+  getCouponById,
   getCoupons,
 } from "../services/couponService";
 
-export const useCoupons = () =>
+export const useCoupons = (search = "") =>
   useQuery({
-    queryKey: ["coupons"],
-    queryFn: getCoupons,
+    queryKey: ["coupons", search],
+    queryFn: () => getCoupons(search),
+  });
+
+export const useCoupon = (id: number | null) =>
+  useQuery({
+    queryKey: ["coupon", id],
+    queryFn: () => getCouponById(id as number),
+    enabled: id !== null,
   });
 
 export const useCreateCoupon = () => {

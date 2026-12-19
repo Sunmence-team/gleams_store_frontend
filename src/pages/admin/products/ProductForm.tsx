@@ -4,6 +4,7 @@ import * as Yup from "yup";
 import { toast } from "sonner";
 import { getErrorMessage } from "../../../helpers/api";
 import { useCreateProduct, useUpdateProduct } from "../../../hooks/useProducts";
+import { useCategories } from "../../../hooks/useCategories";
 import type { ProductInput } from "../../../services/productService";
 import FormattedInput from "../../../components/ui/FormattedInput";
 
@@ -22,8 +23,23 @@ const ProductForm: React.FC<ProductFormProps> = ({
 }) => {
   const createProductMutation = useCreateProduct();
   const updateProductMutation = useUpdateProduct();
+  const {
+    data: categories = [],
+    isLoading: isLoadingCategories,
+  } = useCategories("");
 
   const isEditMode = !!productData;
+
+  const categoryOptions = [...categories.map((category) => category.name)];
+  if (
+    isEditMode &&
+    productData.category &&
+    !categoryOptions.some(
+      (name) => name.toLowerCase() === productData.category.toLowerCase(),
+    )
+  ) {
+    categoryOptions.unshift(productData.category);
+  }
 
   const initialValues: FormValues = {
     items: isEditMode ? productData.items : "",
@@ -150,19 +166,25 @@ const ProductForm: React.FC<ProductFormProps> = ({
             value={formik.values.category || ""}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
-            className={`w-full px-4 py-2 capitalize border border-gray-300 rounded-lg focus:outline-none transition-all duration-200 ${
+            disabled={isLoadingCategories}
+            className={`w-full px-4 py-2 capitalize border border-gray-300 rounded-lg focus:outline-none transition-all duration-200 disabled:bg-gray-50 ${
               formik.touched.category && formik.errors.category
                 ? "border-red-500"
                 : ""
             }`}
           >
             <option value="" disabled>
-              Select a category
+              {isLoadingCategories
+                ? "Loading categories..."
+                : categoryOptions.length === 0
+                  ? "No categories available"
+                  : "Select a category"}
             </option>
-            <option value="seasoning">seasoning</option>
-            <option value="oil">oil</option>
-            <option value="foodstuffs">foodstuffs</option>
-            <option value="others">others</option>
+            {categoryOptions.map((categoryName) => (
+              <option key={categoryName} value={categoryName}>
+                {categoryName}
+              </option>
+            ))}
           </select>
           {formik.touched.category && formik.errors.category && (
             <p className="text-red-500 text-sm mt-1">
