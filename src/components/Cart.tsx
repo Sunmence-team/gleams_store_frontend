@@ -135,7 +135,7 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
       id="receipt-area"
       ref={receiptRef}
       className={`${
-        isPrinting ? "print:w-[58mm] print:px-0 print:pb-4" : "w-full p-2"
+        isPrinting ? "print:w-[80mm] print:px-0 print:pb-4" : "w-full p-2"
       } font-bold relative z-2 bg-white overflow-hidden rounded-lg`}
     >
       {/* Background watermark */}
