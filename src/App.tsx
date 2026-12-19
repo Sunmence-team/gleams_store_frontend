@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import TodayOrder from "./pages/rep/TodayOrder";
 import StaffOverview from "./pages/rep/Overview";
 import ManageProducts from "./pages/admin/ManageProducts";
+import ManageCategories from "./pages/admin/ManageCategories";
 import AllOrder from "./pages/admin/AllOrder";
 import Overview from "./pages/admin/Overview";
 import ManageSalesReps from "./pages/admin/ManageSalesReps";
@@ -45,6 +46,7 @@ function App() {
           <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
             <Route path="admin/overview" element={<Overview />} />
             <Route path="admin/products" element={<ManageProducts />} />
+            <Route path="admin/categories" element={<ManageCategories />} />
             <Route
               path="admin/sales-reps"
               element={<ManageSalesReps />}

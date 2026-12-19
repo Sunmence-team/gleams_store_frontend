@@ -17,13 +17,31 @@ interface CouponsResponse {
   coupons: Coupon[];
 }
 
-interface CouponMutationResponse {
-  message?: string;
+interface SingleCouponResponse {
+  coupon?: Coupon;
 }
 
-export const getCoupons = async (): Promise<Coupon[]> => {
-  const { data } = await api.get<CouponsResponse>("/api/coupons");
+interface CouponMutationResponse {
+  message?: string;
+  coupon?: Coupon;
+}
+
+export const getCoupons = async (search = ""): Promise<Coupon[]> => {
+  const trimmed = search.trim();
+  const { data } = await api.get<CouponsResponse>("/api/coupons", {
+    params: trimmed ? { search: trimmed } : undefined,
+  });
   return data.coupons;
+};
+
+export const getCouponById = async (id: number): Promise<Coupon> => {
+  const { data } = await api.get<SingleCouponResponse | Coupon>(
+    `/api/coupons/${id}`,
+  );
+  if ("coupon" in data && data.coupon) {
+    return data.coupon;
+  }
+  return data as Coupon;
 };
 
 export const createCoupon = async (

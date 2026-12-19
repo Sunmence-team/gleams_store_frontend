@@ -7,6 +7,7 @@ import Modal from "../../components/modals/Modal";
 import { getErrorMessage } from "../../helpers/api";
 import { formatterUtility } from "../../helpers/formatterUtility";
 import {
+  useCoupon,
   useCoupons,
   useCreateCoupon,
   useDeleteCoupon,
@@ -16,10 +17,17 @@ import type { Coupon } from "../../services/couponService";
 import ReusableTable from "../../utility/ReusableTable";
 
 const ManageCoupons = () => {
+  const [search, setSearch] = useState("");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [amount, setAmount] = useState(0);
+  const [selectedCouponId, setSelectedCouponId] = useState<number | null>(null);
   const [couponToDelete, setCouponToDelete] = useState<Coupon | null>(null);
-  const { data = [], error, isLoading } = useCoupons();
+  const { data = [], error, isLoading, refetch } = useCoupons(search);
+  const {
+    data: selectedCoupon,
+    isLoading: isLoadingCoupon,
+    error: couponDetailError,
+  } = useCoupon(selectedCouponId);
   const createMutation = useCreateCoupon();
   const deleteMutation = useDeleteCoupon();
 
@@ -37,8 +45,8 @@ const ManageCoupons = () => {
     }
 
     try {
-      await createMutation.mutateAsync(amount);
-      toast.success("Coupon created successfully");
+      const response = await createMutation.mutateAsync(amount);
+      toast.success(response.message || "Coupon created successfully");
       closeCreateModal();
     } catch (createError) {
       toast.error(getErrorMessage(createError, "Failed to create coupon"));
@@ -92,6 +100,7 @@ const ManageCoupons = () => {
       render: (coupon) => (
         <ActionCell
           rowId={coupon.id}
+          onView={() => setSelectedCouponId(coupon.id)}
           onDelete={() => setCouponToDelete(coupon)}
         />
       ),
@@ -119,6 +128,25 @@ const ManageCoupons = () => {
       </div>
 
       <section className="min-w-0 rounded-xl bg-white p-4">
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <input
+            type="search"
+            name="search"
+            aria-label="Search coupons"
+            placeholder="Search coupons (e.g. code or amount)"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            className="min-w-0 flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm outline-none sm:w-64"
+          />
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            disabled={isLoading}
+            className="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50"
+          >
+            Refresh
+          </button>
+        </div>
         <ReusableTable
           columns={columns}
           data={data}
@@ -175,6 +203,81 @@ const ManageCoupons = () => {
               </button>
             </div>
           </form>
+        </Modal>
+      )}
+
+      {selectedCouponId !== null && (
+        <Modal onClose={() => setSelectedCouponId(null)}>
+          <div className="space-y-4">
+            <h2 className="text-xl font-semibold text-gray-900">
+              Coupon Details
+            </h2>
+            {isLoadingCoupon ? (
+              <p className="py-6 text-center text-sm text-gray-500">
+                Loading coupon details...
+              </p>
+            ) : couponDetailError ? (
+              <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {getErrorMessage(
+                  couponDetailError,
+                  "Failed to load coupon details",
+                )}
+              </p>
+            ) : selectedCoupon ? (
+              <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                <div>
+                  <dt className="text-xs text-gray-500">Coupon code</dt>
+                  <dd className="font-semibold text-gray-900">
+                    {selectedCoupon.code}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-gray-500">Amount</dt>
+                  <dd className="font-semibold text-gray-900">
+                    {formatterUtility(Number(selectedCoupon.amount))}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-gray-500">Status</dt>
+                  <dd className="font-medium text-gray-900">
+                    {selectedCoupon.is_used ? "Used" : "Available"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-gray-500">Created by</dt>
+                  <dd className="text-gray-900">
+                    {selectedCoupon.created_by || "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-gray-500">Used by</dt>
+                  <dd className="text-gray-900">
+                    {selectedCoupon.used_by || "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-gray-500">Used on order</dt>
+                  <dd className="text-gray-900">
+                    {selectedCoupon.used_on_order || "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-gray-500">Used at</dt>
+                  <dd className="text-gray-900">
+                    {selectedCoupon.used_at
+                      ? new Date(selectedCoupon.used_at).toLocaleString()
+                      : "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-gray-500">Created at</dt>
+                  <dd className="text-gray-900">
+                    {new Date(selectedCoupon.created_at).toLocaleString()}
+                  </dd>
+                </div>
+              </dl>
+            ) : null}
+          </div>
         </Modal>
       )}
 
