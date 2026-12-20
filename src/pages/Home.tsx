@@ -32,15 +32,9 @@ const Home = () => {
   const [categorySearch, setCategorySearch] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [cart, setCart] = useState<CartItemProps[]>([]);
-  const {
-    data: products = [],
-    isLoading,
-    error,
-  } = useProducts(searchQuery);
-  const {
-    data: categories = [],
-    isLoading: isLoadingCategories,
-  } = useCategories(categorySearch);
+  const { data: products = [], isLoading, error } = useProducts(searchQuery);
+  const { data: categories = [], isLoading: isLoadingCategories } =
+    useCategories(categorySearch);
 
   const visibleCategories = categories.filter((category) =>
     isCategoryVisible(category.status),
@@ -66,9 +60,7 @@ const Home = () => {
 
   const getAvailableQuantity = (productId: number) => {
     const product = availableProducts.find((item) => item.id === productId);
-    return product
-      ? Number(product.in_stock) - Number(product.total_sold)
-      : 0;
+    return product ? Number(product.in_stock) - Number(product.total_sold) : 0;
   };
 
   const handleAddToCart = (productToAdd: ProductProps) => {
@@ -134,7 +126,12 @@ const Home = () => {
   };
 
   const columns: TableColumnProps<ProductProps>[] = [
-    { key: "items", label: "Product" },
+    {
+      key: "items",
+      label: "Product",
+      className:
+        "capitalize px-3 py-1 text-xs whitespace-nowrap font-medium border-x border-primary/10",
+    },
     {
       key: "price",
       label: "Price",
@@ -210,12 +207,18 @@ const Home = () => {
           <div className="flex items-center justify-between gap-4">
             <Link to="/home" className="flex items-center gap-3">
               <div>
-                <h1 className="text-lg font-bold leading-tight">Gleams Store</h1>
+                <h1 className="text-lg font-bold leading-tight">
+                  Gleams Store
+                </h1>
                 <p className="text-xs text-slate-500">Everyday essentials</p>
               </div>
             </Link>
             <Link
-              to={role === "admin" ? "/dashboard/admin/products" : "/dashboard/staff/overview"}
+              to={
+                role === "admin"
+                  ? "/dashboard/admin/products"
+                  : "/dashboard/staff/overview"
+              }
               className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white transition hover:opacity-90 md:hidden"
             >
               <FaPersonWalking />
@@ -237,7 +240,11 @@ const Home = () => {
               onChange={(event) => setSearchQuery(event.target.value)}
             />
             <Link
-              to={role === "admin" ? "/dashboard/admin/overview" : "/dashboard/staff/overview"}
+              to={
+                role === "admin"
+                  ? "/dashboard/admin/overview"
+                  : "/dashboard/staff/overview"
+              }
               className="hidden h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-white transition hover:opacity-90 md:inline-flex"
             >
               <FaPersonWalking />
@@ -339,7 +346,9 @@ const Home = () => {
             columns={columns}
             data={availableProducts}
             isLoading={isLoading}
-            error={error ? getErrorMessage(error, "Failed to load products") : null}
+            error={
+              error ? getErrorMessage(error, "Failed to load products") : null
+            }
             hasPagination={false}
             hasSerialNo={false}
           />

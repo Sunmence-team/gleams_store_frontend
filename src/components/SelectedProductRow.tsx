@@ -29,7 +29,7 @@ const SelectedProductRow = ({
       >
         <td className={`py-1 print:pr-1 ${descClassName}`}>
           <div className="text-[14px]">
-            <span className="print:line-clamp-none print:break-all print:overflow-hidden print:whitespace-normal print:text-left">
+            <span className="print:line-clamp-none capitalize print:break-all print:overflow-hidden print:whitespace-normal print:text-left">
               {item}
             </span>
             <h4 className="print:font-bold">{price}</h4>

@@ -13,7 +13,6 @@ import {
 } from "../../hooks/useCategories";
 import type { TableColumnProps } from "../../lib/interfaces";
 import {
-  isCategoryVisible,
   type Category,
 } from "../../services/categoryService";
 import ReusableTable from "../../utility/ReusableTable";
@@ -39,11 +38,8 @@ const ManageCategories = () => {
   const handleToggleVisibility = async (category: Category) => {
     try {
       const response = await toggleVisibilityMutation.mutateAsync(category.id);
-      const currentlyVisible = isCategoryVisible(category.status);
       toast.success(
-        response.message ||
-          `Category ${currentlyVisible ? "hidden" : "made visible"} successfully.`,
-      );
+        response.message || "Action successful");
     } catch (toggleError) {
       toast.error(
         getErrorMessage(toggleError, "Failed to update category visibility."),
@@ -75,7 +71,7 @@ const ManageCategories = () => {
       key: "status",
       label: "Visibility",
       render: (category) => {
-        const visible = isCategoryVisible(category.status);
+        const visible = !category.is_hidden;
         return (
           <span
             className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${
@@ -84,7 +80,7 @@ const ManageCategories = () => {
                 : "bg-slate-100 text-slate-600"
             }`}
           >
-            {visible ? "Visible" : "Hidden"}
+            {"VisibleHidden"}
           </span>
         );
       },
@@ -104,7 +100,7 @@ const ManageCategories = () => {
       label: "Actions",
       className: "w-24 px-3 py-1 text-center",
       render: (category) => {
-        const visible = isCategoryVisible(category.status);
+        const visible = !category.is_hidden;
         return (
           <ActionCell
             rowId={category.id}

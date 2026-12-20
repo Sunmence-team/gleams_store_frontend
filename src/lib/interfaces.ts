@@ -33,6 +33,7 @@ export interface BaseReusableTableProps<T = unknown> {
   onToggleAllRows?: (checked: boolean) => void;
   getRowId?: (item: T, index: number) => number | string | undefined;
   footerContent?: React.ReactNode;
+  isFixedWidth?: boolean;
 }
 
 export type ReusableTableWithPaginationProps<T = unknown> =

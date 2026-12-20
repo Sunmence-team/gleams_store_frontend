@@ -3,6 +3,7 @@ import api from "../helpers/api";
 export interface Category {
   id: number;
   name: string;
+  is_hidden?: boolean;
   status: boolean | number | string;
   created_at: string;
   updated_at?: string;

@@ -23,11 +23,12 @@ const ReusableTable = <T extends object>({
   onToggleAllRows,
   getRowId,
   footerContent,
+  isFixedWidth,
 }: ReusableTableProps<T>) => {
   const selectedRowSet = new Set(selectedRowIds);
   const selectableRowIds = data
     .map((item, index) =>
-      getRowId ? getRowId(item, index) : (item as { id?: number | string })?.id
+      getRowId ? getRowId(item, index) : (item as { id?: number | string })?.id,
     )
     .filter((id): id is number | string => id !== undefined && id !== null);
   const allRowsSelected =
@@ -104,7 +105,9 @@ const ReusableTable = <T extends object>({
   return (
     <div className="space-y-5 pb-10">
       <div className="overflow-x-auto no-scrollbar w-full lg:p-0 pe-4">
-        <table className="w-full min-w-250 bg-white mb-2">
+        <table
+          className={`w-full ${isFixedWidth ? "min-w-250" : "w-full"} bg-white mb-2`}
+        >
           <thead>
             <tr className="bg-[#E0E5DC69] h-11 rounded-xl">
               {columnsWithSN.map((col, idx) => (

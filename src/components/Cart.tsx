@@ -96,8 +96,7 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
 
       setOrderId(orderResponse.order_id);
       const responseDiscount =
-        orderResponse.discount === undefined ||
-        orderResponse.discount === null
+        orderResponse.discount === undefined || orderResponse.discount === null
           ? null
           : Number(orderResponse.discount);
       setAppliedDiscount(
@@ -140,7 +139,9 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
     >
       {/* Background watermark */}
       <div className="absolute inset-0 -z-1 opacity-10 print:opacity-70 flex flex-col items-center justify-center">
-        <h3 className="text-5xl font-extrabold opacity-10 print:opacity-70 text-center">Gleams Store</h3>
+        <h3 className="text-5xl font-extrabold opacity-100 print:opacity-70 text-center">
+          Gleams Store
+        </h3>
       </div>
 
       <div className={`space-y-4`}>
@@ -246,7 +247,10 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
               htmlFor="couponCode"
               className="block text-xs font-medium text-slate-700"
             >
-              Coupon code <span className="font-normal text-slate-500">(optional, 6 characters)</span>
+              Coupon code{" "}
+              <span className="font-normal text-slate-500">
+                (optional, 6 characters)
+              </span>
             </label>
             <input
               id="couponCode"
