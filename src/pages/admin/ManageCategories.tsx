@@ -80,7 +80,7 @@ const ManageCategories = () => {
                 : "bg-slate-100 text-slate-600"
             }`}
           >
-            {"VisibleHidden"}
+            {visible ? "Visible" : "Hidden"}
           </span>
         );
       },
