@@ -3,6 +3,7 @@ import {
   FaBoxOpen,
   FaChartLine,
   FaClipboardList,
+  FaTags,
   FaTicketAlt,
   FaUsers,
 } from "react-icons/fa";
@@ -26,6 +27,12 @@ export const navItems: NavItem[] = [
     path: "/dashboard/admin/products",
     roles: ["admin"],
     icon: FaBoxOpen,
+  },
+  {
+    name: "Manage Categories",
+    path: "/dashboard/admin/categories",
+    roles: ["admin"],
+    icon: FaTags,
   },
   {
     name: "Manage Sales Reps",

@@ -7,9 +7,11 @@ import { PiMinusThin } from "react-icons/pi";
 import { toast } from "sonner";
 import Cart from "../components/Cart.tsx";
 import { getErrorMessage } from "../helpers/api";
+import { useCategories } from "../hooks/useCategories";
 import { useProducts } from "../hooks/useProducts";
 import type { TableColumnProps } from "../lib/interfaces";
 import { formatterUtility } from "../helpers/formatterUtility";
+import { isCategoryVisible } from "../services/categoryService";
 import ReusableTable from "../utility/ReusableTable";
 
 interface ProductProps {
@@ -27,18 +29,34 @@ interface CartItemProps extends ProductProps {
 
 const Home = () => {
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [categorySearch, setCategorySearch] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [cart, setCart] = useState<CartItemProps[]>([]);
   const {
     data: products = [],
     isLoading,
     error,
   } = useProducts(searchQuery);
+  const {
+    data: categories = [],
+    isLoading: isLoadingCategories,
+  } = useCategories(categorySearch);
+
+  const visibleCategories = categories.filter((category) =>
+    isCategoryVisible(category.status),
+  );
 
   const role = localStorage.getItem("role");
-  const availableProducts: ProductProps[] = products.map((product) => ({
-    ...product,
-    price: Number(product.price),
-  }));
+  const availableProducts: ProductProps[] = products
+    .map((product) => ({
+      ...product,
+      price: Number(product.price),
+    }))
+    .filter((product) =>
+      selectedCategory
+        ? product.category?.toLowerCase() === selectedCategory.toLowerCase()
+        : true,
+    );
 
   useEffect(() => {
     if (error) {
@@ -246,12 +264,74 @@ const Home = () => {
             )}
           </div>
 
-          {searchQuery && (
+          <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedCategory("")}
+                className={`rounded-full px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                  selectedCategory === ""
+                    ? "bg-primary text-white"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                }`}
+              >
+                All
+              </button>
+              {isLoadingCategories ? (
+                <span className="text-xs text-slate-400">
+                  Loading categories...
+                </span>
+              ) : (
+                visibleCategories.map((category) => {
+                  const isActive =
+                    selectedCategory.toLowerCase() ===
+                    category.name.toLowerCase();
+                  return (
+                    <button
+                      key={category.id}
+                      type="button"
+                      onClick={() =>
+                        setSelectedCategory(isActive ? "" : category.name)
+                      }
+                      className={`rounded-full px-3 py-1.5 text-xs font-medium capitalize transition cursor-pointer ${
+                        isActive
+                          ? "bg-primary text-white"
+                          : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      }`}
+                    >
+                      {category.name}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+            <input
+              type="search"
+              name="categorySearch"
+              aria-label="Search categories"
+              placeholder="Filter categories..."
+              value={categorySearch}
+              onChange={(event) => setCategorySearch(event.target.value)}
+              className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs outline-none transition focus:border-primary focus:bg-white sm:w-48"
+            />
+          </div>
+
+          {(searchQuery || selectedCategory) && (
             <p className="border-b border-slate-100 px-5 py-3 text-sm text-slate-600">
-              Results for{" "}
-              <span className="font-semibold text-primary">
-                &ldquo;{searchQuery}&rdquo;
-              </span>
+              {searchQuery && (
+                <>
+                  Results for{" "}
+                  <span className="font-semibold text-primary">
+                    &ldquo;{searchQuery}&rdquo;
+                  </span>
+                </>
+              )}
+              {searchQuery && selectedCategory && " in "}
+              {selectedCategory && (
+                <span className="font-semibold capitalize text-primary">
+                  {selectedCategory}
+                </span>
+              )}
             </p>
           )}
 
