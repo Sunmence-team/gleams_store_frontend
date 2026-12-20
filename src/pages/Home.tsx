@@ -145,24 +145,24 @@ const Home = () => {
             <div className="flex items-center justify-center gap-2">
               <button
                 type="button"
-                aria-label={`Increase ${product.items} quantity`}
-                title="Increase quantity"
-                className="flex size-8 items-center justify-center rounded-full border border-slate-300 transition hover:border-primary hover:bg-primary hover:text-white"
-                onClick={() => handleIncreaseQuantity(product.id)}
-              >
-                <GoPlus />
-              </button>
-              <span className="min-w-5 text-center text-sm font-medium">
-                {quantityInCart}
-              </span>
-              <button
-                type="button"
                 aria-label={`Decrease ${product.items} quantity`}
                 title="Decrease quantity"
                 className="flex size-8 items-center justify-center rounded-full border border-slate-300 transition hover:border-primary hover:bg-primary hover:text-white"
                 onClick={() => handleDecreaseQuantity(product.id)}
               >
                 <PiMinusThin />
+              </button>
+              <span className="min-w-5 text-center text-sm font-medium">
+                {quantityInCart}
+              </span>
+              <button
+                type="button"
+                aria-label={`Increase ${product.items} quantity`}
+                title="Increase quantity"
+                className="flex size-8 items-center justify-center rounded-full border border-slate-300 transition hover:border-primary hover:bg-primary hover:text-white"
+                onClick={() => handleIncreaseQuantity(product.id)}
+              >
+                <GoPlus />
               </button>
             </div>
           );
