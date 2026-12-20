@@ -313,9 +313,9 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
             }`}
           >
             <FaPhone size={12} />
-            <small className="leading-2 max-w-3/5">0000-000-0000</small>
+            <small className="leading-2 max-w-3/5">+234 907 408 2677</small>
           </div>
-          <div
+          {/* <div
             className={`flex gap-2 justify-center items-center mt-2 ${
               isPrinting ? "text-xs" : "text-sm"
             }`}
@@ -324,7 +324,7 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
             <small className="leading-3 max-w-3/4 text-center">
               Gleams Stores
             </small>
-          </div>
+          </div> */}
         </div>
       </div>
 
