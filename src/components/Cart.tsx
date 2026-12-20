@@ -1,5 +1,8 @@
 import React, { useRef, useState } from "react";
-import { FaLocationDot, FaPhone } from "react-icons/fa6";
+import { 
+  // FaLocationDot, 
+  FaPhone 
+} from "react-icons/fa6";
 import SelectedProductRow from "./SelectedProductRow";
 import { formatterUtility } from "../helpers/formatterUtility";
 import { toast } from "sonner";
