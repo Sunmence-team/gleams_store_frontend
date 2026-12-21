@@ -140,12 +140,12 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
         isPrinting ? "print:w-[56mm] print:px-0 print:pb-4" : "w-full p-2"
       } font-bold relative z-2 bg-white overflow-hidden rounded-lg`}
     >
-      {/* Background watermark */}
+      {/* Background watermark
       <div className="absolute inset-0 -z-1 flex flex-col items-center justify-center opacity-10 print:opacity-25">
         <h3 className="text-5xl font-extrabold opacity-75 print:opacity-70 text-center">
           Gleams Store
         </h3>
-      </div>
+      </div> */}
 
       <div className={`space-y-4`}>
         {/* Header */}
@@ -180,7 +180,7 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
             <h6 className={`${isPrinting ? "text-xs" : "text-sm"}`}>
               Selections
             </h6>
-            {orderId && <span>{orderId}</span>}
+            <span className={`${isPrinting ? "text-xs" : "text-sm"}`}>Prices</span>
             {!isPrinting && !isProcessing && cart.length > 0 && (
               <button
                 title="Clear cart"
