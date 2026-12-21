@@ -180,7 +180,7 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
             <h6 className={`${isPrinting ? "text-xs" : "text-sm"}`}>
               Selections
             </h6>
-            <span className={`${isPrinting ? "text-xs" : "text-sm"}`}>Prices</span>
+            {isPrinting && (<span className={`text-xs`}>Prices</span>)}
             {!isPrinting && !isProcessing && cart.length > 0 && (
               <button
                 title="Clear cart"
