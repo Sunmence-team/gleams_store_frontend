@@ -97,7 +97,7 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
         coupon_code: normalizedCouponCode || null,
       });
 
-      setOrderId(orderResponse.order_id);
+      setOrderId(orderResponse?.order?.order_id ?? orderResponse?.order_id);
       const responseDiscount =
         orderResponse.discount === undefined || orderResponse.discount === null
           ? null
