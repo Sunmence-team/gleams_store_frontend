@@ -31,14 +31,14 @@ export const UserProvider = ({ children }: userProviderProps) => {
   const refreshUser = useCallback(async (token: string) => {
     if (!token) throw new Error("No token");
     try {
-      const response = await api.get("/user", {
+      const response = await api.get("/me", {
         headers: { Authorization: `Bearer ${token}` },
       });
       const { data } = response.data;
       setUser(data);
-      setRole(data?.role ?? data?.crm_role);
+      setRole(data?.role);
       localStorage.setItem("user", JSON.stringify(data));
-      localStorage.setItem("role", data?.role || data?.crm_role);
+      localStorage.setItem("role", data?.role);
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 401) {
         logout();
