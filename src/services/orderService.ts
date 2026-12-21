@@ -38,6 +38,7 @@ export interface CreateOrderPayload {
 
 export interface CreateOrderResponse {
   message?: string;
+  order: Order;
   order_id: string;
   discount?: number | string | null;
   total_amount?: number | string | null;
