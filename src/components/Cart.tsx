@@ -99,19 +99,19 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
 
       setOrderId(orderResponse?.order?.order_id ?? orderResponse?.order_id);
       const responseDiscount =
-        orderResponse.discount === undefined || orderResponse.discount === null
+        orderResponse.order.discount === undefined || orderResponse.order.discount === null
           ? null
-          : Number(orderResponse.discount);
+          : Number(orderResponse.order.discount);
       setAppliedDiscount(
         responseDiscount !== null && Number.isFinite(responseDiscount)
           ? responseDiscount
           : null,
       );
       const responseTotal =
-        orderResponse.total_amount === undefined ||
-        orderResponse.total_amount === null
+        orderResponse.order.total_amount === undefined ||
+        orderResponse.order.total_amount === null
           ? null
-          : Number(orderResponse.total_amount);
+          : Number(orderResponse.order.total_amount);
       setServerTotal(
         responseTotal !== null && Number.isFinite(responseTotal)
           ? responseTotal
