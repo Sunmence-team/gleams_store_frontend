@@ -142,7 +142,7 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
     >
       {/* Background watermark */}
       <div className="absolute inset-0 -z-1 flex flex-col items-center justify-center opacity-10 print:opacity-25">
-        <h3 className="text-5xl font-extrabold opacity-75 print:opacity-100 text-center">
+        <h3 className="text-5xl font-extrabold opacity-75 print:opacity-70 text-center">
           Gleams Store
         </h3>
       </div>
