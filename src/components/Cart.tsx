@@ -170,9 +170,9 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
         <span className="text-sm">
           Issued By: <span className="capitalize">{user?.username}</span>
         </span>
-        <span className="text-sm">
+        {orderId && (<span className="text-sm">
           Order Id: <span className="capitalize">{orderId}</span>
-        </span>
+        </span>)}
 
         {/* Product List */}
         <div className="space-y-2 mt-2">
