@@ -6,6 +6,14 @@ export interface OrderProduct {
   quantity: number;
 }
 
+export interface OrderParams {
+  search?: string;
+  month?: string;
+  year?: string;
+  page: number;
+  per_page: number;
+}
+
 export interface Order {
   order_id: string;
   items: OrderProduct[];
@@ -51,19 +59,21 @@ export const createOrder = async (
   return data;
 };
 
-export const getOrders = async (
-  month: string,
-  year: string,
-  page: number,
-  perPage: number,
-): Promise<AllOrdersData> => {
+export const getOrders = async (query: OrderParams): Promise<AllOrdersData> => {
+  const params: OrderParams = {
+    page: query.page,
+    per_page: query.per_page,
+  }
+  if (query?.search) {
+    params.search = query.search;
+  }
   const endpoint =
-    month && year
-      ? `/api/orders/month/${month}/${year}`
-      : "/api/allorder";
+    query?.month && query?.year
+      ? `/api/orders/month/${query.month}/${query.year}`
+      : `/api/allorder`;
 
   const { data } = await api.get<AllOrdersData>(endpoint, {
-    params: { page, per_page: perPage },
+    params: params,
   });
   return data;
 };

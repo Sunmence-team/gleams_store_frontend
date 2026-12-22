@@ -13,13 +13,13 @@ const TopNav = ({ onMenuClick }: TopNavProps) => {
       <button
         type="button"
         aria-label="Open navigation menu"
-        className="rounded-md p-2 text-gray-700 hover:bg-gray-100 lg:hidden"
+        className="rounded-md p-2 ps-0 text-gray-700 hover:bg-gray-100 lg:hidden"
         onClick={onMenuClick}
       >
         <HiBars3 size={22} />
       </button>
 
-      <div className="hidden items-center gap-2 md:flex"/>
+      <div className="hidden items-center gap-2 md:flex" />
 
       <div className="ml-auto flex items-center gap-4">
         <div className="text-right">

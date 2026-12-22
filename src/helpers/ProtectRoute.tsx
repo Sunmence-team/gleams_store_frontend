@@ -29,7 +29,7 @@ const ProtectedRoute = ({
     const redirect =
       normalizedRole === "admin"
         ? "/dashboard/admin/overview"
-        : ["staff", "rep", "receptionist", "sales_rep", "sales rep", "sales-rep"].includes(
+        : ["sales_rep"].includes(
               normalizedRole ?? "",
             )
           ? "/dashboard/staff/overview"

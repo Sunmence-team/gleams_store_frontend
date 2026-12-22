@@ -1,13 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { getOrders } from "../services/orderService";
+import { getOrders, type OrderParams } from "../services/orderService";
 
 export const useOrders = (
-  month: string,
-  year: string,
-  page: number,
-  perPage: number,
+  query: OrderParams
 ) =>
   useQuery({
-    queryKey: ["orders", "all", month, year, page, perPage],
-    queryFn: () => getOrders(month, year, page, perPage),
+    queryKey: ["orders", "all", { ...query }],
+    queryFn: () => getOrders(query),
   });

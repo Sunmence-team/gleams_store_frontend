@@ -98,3 +98,5 @@ export interface BankProps {
   name: string;
   code: string;
 }
+
+export type StatusTypes = "all" | "low" | "active" | "pending" | "success" | "failed"

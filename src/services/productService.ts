@@ -52,7 +52,7 @@ export const updateProduct = async ({
   id,
   product,
 }: UpdateProductInput): Promise<ProductMutationResponse> => {
-  const { data } = await api.post<ProductMutationResponse>(
+  const { data } = await api.put<ProductMutationResponse>(
     `/api/products/update/${id}`,
     { ...product, product_id: id },
   );

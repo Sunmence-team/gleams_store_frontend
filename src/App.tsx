@@ -59,12 +59,8 @@ function App() {
             element={
               <ProtectedRoute
                 allowedRoles={[
-                  "staff",
-                  "rep",
-                  "receptionist",
                   "sales_rep",
-                  "sales rep",
-                  "sales-rep",
+                  "sales rep"
                 ]}
               />
             }

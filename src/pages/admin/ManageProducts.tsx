@@ -10,6 +10,7 @@ import ReusableTable from "../../utility/ReusableTable";
 import ProductForm from "./products/ProductForm";
 import type { Product } from "../../services/productService";
 import { formatterUtility } from "../../helpers/formatterUtility";
+import ReusableStatusCard from "../../components/cards/ReusableStatusCard";
 
 type EditableProduct = Pick<
   Product,
@@ -23,7 +24,13 @@ const ManageProducts = () => {
   const [productToDelete, setProductToDelete] =
     useState<EditableProduct | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const { data = [], error, isLoading, refetch } = useProducts(search);
+  const {
+    data = [],
+    error,
+    isLoading,
+    refetch,
+    isFetching,
+  } = useProducts(search);
   const deleteMutation = useDeleteProduct();
 
   const closeProductModal = () => {
@@ -44,15 +51,39 @@ const ManageProducts = () => {
   };
 
   const columns: TableColumnProps<Product>[] = [
-    { key: "items", label: "Product" },
+    {
+      key: "items",
+      label: "Product",
+      render: (product) => <span className="capitalize">{product.items}</span>,
+    },
     {
       key: "price",
       label: "Price",
       render: (product) => formatterUtility(Number(product.price)),
     },
     { key: "category", label: "Category" },
-    { key: "in_stock", label: "In stock" },
+    // { key: "in_stock", label: "In stock" },
     { key: "total_sold", label: "Total sold" },
+    {
+      key: "quantity left",
+      label: "Quantity Left",
+      render: (product) => {
+        const quantityLeft =
+          Number(product.in_stock) - Number(product.total_sold);
+        const outOfStock = quantityLeft <= 0;
+        return (
+          <div className="space-y-1">
+            <span className="block">{formatterUtility(quantityLeft, true)}</span>
+            {outOfStock && (
+              <ReusableStatusCard
+                currentStatus={outOfStock ? "failed" : "all"}
+                displayText="Out of Stock"
+              />
+            )}
+          </div>
+        );
+      },
+    },
     {
       key: "actions",
       label: "Actions",
@@ -104,10 +135,10 @@ const ManageProducts = () => {
             <button
               type="button"
               onClick={() => void refetch()}
-              disabled={isLoading}
+              disabled={isLoading || isFetching}
               className="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50"
             >
-              Refresh
+              {isLoading || isFetching ? "Refreshing..." : "Refresh"}
             </button>
           </div>
           <ReusableTable

@@ -53,7 +53,7 @@ const Login = () => {
 
   return (
     <div className="w-screen h-screen bg-primary/10 flex items-center justify-center p-4">
-      <div className="md:w-1/2 w-full md:p-8 p-4 bg-white shadow-2xl rounded-xl text-center">
+      <div className="lg:w-1/2 md:w-3/4 w-full md:p-8 p-6 bg-white shadow-2xl rounded-xl text-center">
         <h1 className="nav-brand">Gleams</h1>
         <h3 className="text-xl font-semibold">Login</h3>
         <form

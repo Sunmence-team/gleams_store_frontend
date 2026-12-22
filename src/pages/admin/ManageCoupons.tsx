@@ -22,7 +22,7 @@ const ManageCoupons = () => {
   const [amount, setAmount] = useState(0);
   const [selectedCouponId, setSelectedCouponId] = useState<number | null>(null);
   const [couponToDelete, setCouponToDelete] = useState<Coupon | null>(null);
-  const { data = [], error, isLoading, refetch } = useCoupons(search);
+  const { data = [], error, isLoading, refetch, isFetching } = useCoupons(search);
   const {
     data: selectedCoupon,
     isLoading: isLoadingCoupon,
@@ -141,10 +141,10 @@ const ManageCoupons = () => {
           <button
             type="button"
             onClick={() => void refetch()}
-            disabled={isLoading}
+            disabled={isLoading || isFetching}
             className="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50"
           >
-            Refresh
+            {isLoading || isFetching ? "Refreshing..." : "Refresh"}
           </button>
         </div>
         <ReusableTable

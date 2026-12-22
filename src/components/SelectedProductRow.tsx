@@ -32,7 +32,7 @@ const SelectedProductRow = ({
             <span className="print:line-clamp-none capitalize print:break-all print:overflow-hidden print:whitespace-normal print:text-left">
               {item}
             </span>
-            <h4 className="print:font-bold">{price}</h4>
+            <h4 className="print:font-bold">{formatterUtility(Number(price))}</h4>
           </div>
         </td>
         <td className={`print:text-right print:px-0.5 ${qtyClassName}`}>
@@ -52,7 +52,7 @@ const SelectedProductRow = ({
     <div className="flex items-center justify-between py-2 border-b border-b-black text-xs group hover:cursor-pointer transition-all duration-300 last:border-b-0 last:pb-0">
       <div className="flex flex-col items-start justify-between w-2/3">
         <p className="line-clamp-1 capitalize">{item}</p>
-        <h4 className="w-1/3 text-start">{price}</h4>
+        <h4 className="w-1/3 text-start">{formatterUtility(Number(price))}</h4>
       </div>
       <div className="flex items-center gap-3">
         <small>{totalPrice}</small>

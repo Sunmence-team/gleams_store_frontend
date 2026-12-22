@@ -26,7 +26,7 @@ const ManageCategories = () => {
   const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(
     null,
   );
-  const { data = [], error, isLoading, refetch } = useCategories(search);
+  const { data = [], error, isLoading, refetch, isFetching } = useCategories(search);
   const toggleVisibilityMutation = useToggleCategoryVisibility();
   const deleteMutation = useDeleteCategory();
 
@@ -156,10 +156,10 @@ const ManageCategories = () => {
           <button
             type="button"
             onClick={() => void refetch()}
-            disabled={isLoading}
+            disabled={isLoading || isFetching}
             className="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50"
           >
-            Refresh
+            {isLoading || isFetching ? "Refreshing..." : "Refresh"}
           </button>
         </div>
         <ReusableTable
