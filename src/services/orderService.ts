@@ -21,6 +21,9 @@ export interface Order {
   discount: string;
   created_at: string;
   sold_by: string;
+  sold_by_username?: string;
+  subtotal?: string;
+  coupon_code?: string | null;
 }
 
 export interface OrdersPagination {

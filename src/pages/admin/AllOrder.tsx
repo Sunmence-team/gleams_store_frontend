@@ -6,8 +6,11 @@ import ReusableTable from "../../utility/ReusableTable";
 import type { TableColumnProps } from "../../lib/interfaces";
 import type { Order } from "../../services/orderService";
 import { formatterUtility } from "../../helpers/formatterUtility";
+import ActionCell from "../../components/ui/ActionCell";
+import OrderReceiptModal from "../../components/modals/OrderReceiptModal";
 
 const AllOrder = () => {
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [search, setSearch] = useState("");
   const [month, setMonth] = useState("");
   const [year, setYear] = useState("");
@@ -58,6 +61,17 @@ const AllOrder = () => {
       render: (order) => order.created_at.split(" ")[1],
     },
     { key: "sold_by", label: "Issued By" },
+    {
+      key: "actions",
+      label: "Actions",
+      className: "w-24 px-3 py-1 text-center",
+      render: (order) => (
+        <ActionCell
+          rowId={order.order_id}
+          onView={() => setSelectedOrder(order)}
+        />
+      ),
+    },
   ];
 
   useEffect(() => {
@@ -158,6 +172,12 @@ const AllOrder = () => {
           setItemsPerPage={setPerPage}
         />
       </section>
+      {selectedOrder && (
+        <OrderReceiptModal
+          order={selectedOrder}
+          onClose={() => setSelectedOrder(null)}
+        />
+      )}
     </>
   );
 };

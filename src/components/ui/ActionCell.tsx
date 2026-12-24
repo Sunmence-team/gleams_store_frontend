@@ -12,10 +12,10 @@ import {
 } from "@floating-ui/react";
 
 interface ActionCellProps {
-  rowId: number;
-  onEdit?: (id: number) => void;
-  onDelete?: (id: number) => void;
-  onView?: (id: number) => void;
+  rowId: number | string;
+  onEdit?: (id: number | string) => void;
+  onDelete?: (id: number | string) => void;
+  onView?: (id: number | string) => void;
   toggleAction?: () => void;
   canView?: boolean;
   otherActions?: OtherActionProps[];
@@ -109,7 +109,7 @@ const ActionCell: React.FC<ActionCellProps> = ({
           >
             {(canView || onView) && (
               <button
-                className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 cursor-pointer border-b border-b-tableBorder"
+                className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 cursor-pointer border-b border-b-primary/10"
                 onClick={() => {
                   onView?.(rowId);
                   setOpen(false);

@@ -3,25 +3,10 @@ import { toast } from "sonner";
 import { getErrorMessage, default as api } from "../../helpers/api";
 import { formatterUtility } from "../../helpers/formatterUtility";
 import type { TableColumnProps } from "../../lib/interfaces";
+import type { Order } from "../../services/orderService";
 import ReusableTable from "../../utility/ReusableTable";
-
-interface OrderProduct {
-  item_price: string;
-  product_name: string;
-  quantity: number;
-}
-
-interface Order {
-  order_id: string;
-  sold_by: string;
-  sold_by_username: string;
-  subtotal: string;
-  coupon_code: string | null;
-  discount: string;
-  total_amount: string;
-  created_at: string;
-  items: OrderProduct[];
-}
+import ActionCell from "../../components/ui/ActionCell";
+import OrderReceiptModal from "../../components/modals/OrderReceiptModal";
 
 interface TodayOrdersData {
   message: string;
@@ -30,53 +15,64 @@ interface TodayOrdersData {
   orders: Order[];
 }
 
-const orderColumns: TableColumnProps<Order>[] = [
-  { key: "order_id", label: "Order ID" },
-  { key: "sold_by", label: "Processed by" },
-  {
-    key: "items",
-    label: "Items",
-    render: (order) => (
-      <div className="space-y-1">
-        {order.items.map((item, index) => (
-          <div key={`${order.order_id}-${item.product_name}-${index}`}>
-            {item.product_name} × {item.quantity}
-          </div>
-        ))}
-      </div>
-    ),
-  },
-  {
-    key: "subtotal",
-    label: "Subtotal",
-    render: (order) => formatterUtility(Number(order.subtotal)),
-  },
-  {
-    key: "coupon_code",
-    label: "Coupon",
-    render: (order) => order.coupon_code ?? "—",
-  },
-  {
-    key: "discount",
-    label: "Discount",
-    render: (order) => formatterUtility(Number(order.discount)),
-  },
-  {
-    key: "total_amount",
-    label: "Total",
-    render: (order) => formatterUtility(Number(order.total_amount)),
-  },
-  {
-    key: "created_at",
-    label: "Date",
-    render: (order) => order.created_at,
-  },
-];
-
 const TodayOrder = () => {
   const [orderData, setOrderData] = useState<TodayOrdersData>();
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const orderColumns: TableColumnProps<Order>[] = [
+    { key: "order_id", label: "Order ID" },
+    { key: "sold_by", label: "Processed by" },
+    {
+      key: "items",
+      label: "Items",
+      render: (order) => (
+        <div className="space-y-1">
+          {order.items.map((item, index) => (
+            <div key={`${order.order_id}-${item.product_name}-${index}`}>
+              {item.product_name} × {item.quantity}
+            </div>
+          ))}
+        </div>
+      ),
+    },
+    {
+      key: "subtotal",
+      label: "Subtotal",
+      render: (order) => formatterUtility(Number(order.subtotal)),
+    },
+    {
+      key: "coupon_code",
+      label: "Coupon",
+      render: (order) => order.coupon_code ?? "—",
+    },
+    {
+      key: "discount",
+      label: "Discount",
+      render: (order) => formatterUtility(Number(order.discount)),
+    },
+    {
+      key: "total_amount",
+      label: "Total",
+      render: (order) => formatterUtility(Number(order.total_amount)),
+    },
+    {
+      key: "created_at",
+      label: "Date",
+      render: (order) => order.created_at,
+    },
+    {
+      key: "actions",
+      label: "Actions",
+      className: "w-24 px-3 py-1 text-center",
+      render: (order) => (
+        <ActionCell
+          rowId={order.order_id}
+          onView={() => setSelectedOrder(order)}
+        />
+      ),
+    },
+  ];
 
   useEffect(() => {
     let active = true;
@@ -151,6 +147,12 @@ const TodayOrder = () => {
           hasSerialNo={false}
         />
       </section>
+      {selectedOrder && (
+        <OrderReceiptModal
+          order={selectedOrder}
+          onClose={() => setSelectedOrder(null)}
+        />
+      )}
     </div>
   );
 };
