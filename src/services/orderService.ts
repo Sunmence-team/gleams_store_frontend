@@ -47,6 +47,22 @@ export interface CreateOrderPayload {
   coupon_code: string | null;
 }
 
+export interface OrderPreviewItem {
+  product_name: string;
+  item_price: string;
+  quantity: number;
+  line_total: number;
+}
+
+export interface OrderPreviewResponse {
+  message: string;
+  items: OrderPreviewItem[];
+  subtotal: number;
+  coupon_code: string | null;
+  discount: string;
+  total_amount: number;
+}
+
 export interface CreateOrderResponse {
   message?: string;
   order: Order;
@@ -59,6 +75,16 @@ export const createOrder = async (
   payload: CreateOrderPayload,
 ): Promise<CreateOrderResponse> => {
   const { data } = await api.post<CreateOrderResponse>("/api/order", payload);
+  return data;
+};
+
+export const previewOrder = async (
+  payload: CreateOrderPayload,
+): Promise<OrderPreviewResponse> => {
+  const { data } = await api.post<OrderPreviewResponse>(
+    "/api/orders/preview",
+    payload,
+  );
   return data;
 };
 

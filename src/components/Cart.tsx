@@ -1,13 +1,15 @@
 import React, { useRef, useState } from "react";
-import { 
-  // FaLocationDot, 
-  FaPhone 
+import {
+  // FaLocationDot,
+  FaPhone,
 } from "react-icons/fa6";
 import SelectedProductRow from "./SelectedProductRow";
 import { formatterUtility } from "../helpers/formatterUtility";
 import { toast } from "sonner";
 import { getErrorMessage } from "../helpers/api";
 import { useCreateOrder } from "../hooks/useCreateOrder";
+import { usePreviewOrder } from "../hooks/usePreviewOrder";
+import type { OrderPreviewResponse } from "../services/orderService";
 
 interface CartItem {
   id: number;
@@ -35,7 +37,12 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
   const [couponCode, setCouponCode] = useState("");
   const [appliedDiscount, setAppliedDiscount] = useState<number | null>(null);
   const [serverTotal, setServerTotal] = useState<number | null>(null);
+  const [orderPreview, setOrderPreview] = useState<{
+    key: string;
+    data: OrderPreviewResponse;
+  } | null>(null);
   const createOrderMutation = useCreateOrder();
+  const previewOrderMutation = usePreviewOrder();
   const isProcessing = createOrderMutation.isPending;
 
   const date = new Date().toLocaleDateString();
@@ -48,14 +55,35 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
     (sum, item) => sum + item.price * item.quantity,
     0,
   );
+  const normalizedCouponCode = couponCode.trim().toUpperCase();
+  const previewKey =
+    normalizedCouponCode && cart.length > 0
+      ? JSON.stringify({
+          coupon_code: normalizedCouponCode,
+          items: cart.map((item) => ({
+            product_id: item.id,
+            quantity: item.quantity,
+          })),
+        })
+      : "";
+  const previewKeyRef = useRef(previewKey);
+  previewKeyRef.current = previewKey;
+  const currentPreview =
+    orderPreview?.key === previewKey && previewKey ? orderPreview.data : null;
   const tax = 0;
   const orderTotal =
     serverTotal ??
-    (appliedDiscount !== null
-      ? subTotalPrice + tax - appliedDiscount
-      : couponCode.trim()
-        ? null
-        : subTotalPrice + tax);
+    currentPreview?.total_amount ??
+    (normalizedCouponCode ? null : subTotalPrice + tax);
+  const displayedSubtotal = currentPreview?.subtotal ?? subTotalPrice;
+  const displayedDiscount = currentPreview
+    ? Number(currentPreview.discount)
+    : appliedDiscount;
+
+  React.useEffect(() => {
+    setOrderPreview(null);
+    previewOrderMutation.reset();
+  }, [previewKey]);
 
   const resetOrder = () => {
     handleClearCart();
@@ -63,6 +91,35 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
     setOrderId("");
     setAppliedDiscount(null);
     setServerTotal(null);
+    setOrderPreview(null);
+    previewOrderMutation.reset();
+  };
+
+  const handlePreviewOrder = async () => {
+    if (normalizedCouponCode.length !== 6) {
+      toast.error("Coupon codes must be exactly 6 characters.");
+      return;
+    }
+
+    const requestKey = previewKey;
+    try {
+      const preview = await previewOrderMutation.mutateAsync({
+        items: cart.map((item) => ({
+          product_id: item.id,
+          quantity: item.quantity,
+        })),
+        coupon_code: normalizedCouponCode,
+      });
+
+      if (previewKeyRef.current !== requestKey) {
+        return;
+      }
+
+      setOrderPreview({ key: requestKey, data: preview });
+    } catch (previewError) {
+      setOrderPreview(null);
+      toast.error(getErrorMessage(previewError, "Failed to validate coupon"));
+    }
   };
 
   const handleConfirmAndPrint = async () => {
@@ -80,9 +137,12 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
       return;
     }
 
-    const normalizedCouponCode = couponCode.trim().toUpperCase();
     if (normalizedCouponCode && normalizedCouponCode.length !== 6) {
       toast.error("Coupon codes must be exactly 6 characters.");
+      return;
+    }
+    if (normalizedCouponCode && !currentPreview) {
+      toast.error("Preview and apply the coupon before completing the order.");
       return;
     }
 
@@ -99,7 +159,8 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
 
       setOrderId(orderResponse?.order?.order_id ?? orderResponse?.order_id);
       const responseDiscount =
-        orderResponse.order.discount === undefined || orderResponse.order.discount === null
+        orderResponse.order.discount === undefined ||
+        orderResponse.order.discount === null
           ? null
           : Number(orderResponse.order.discount);
       setAppliedDiscount(
@@ -170,9 +231,11 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
         <span className="text-xs block">
           Issued By: <span className="capitalize">{user?.username}</span>
         </span>
-        {orderId && (<span className="text-xs block">
-          Order Id: <span className="uppercase">{orderId}</span>
-        </span>)}
+        {orderId && (
+          <span className="text-xs block">
+            Order Id: <span className="uppercase">{orderId}</span>
+          </span>
+        )}
 
         {/* Product List */}
         <div className="space-y-2 mt-2">
@@ -180,7 +243,7 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
             <h6 className={`${isPrinting ? "text-xs" : "text-sm"}`}>
               Selections
             </h6>
-            {isPrinting && (<span className={`text-xs`}>Prices</span>)}
+            {isPrinting && <span className={`text-xs`}>Prices</span>}
             {!isPrinting && !isProcessing && cart.length > 0 && (
               <button
                 title="Clear cart"
@@ -227,7 +290,7 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
             <span className={`${isPrinting ? "text-[10px]" : "text-[10px]"}`}>
               Sub Total
             </span>
-            <span>{formatterUtility(subTotalPrice)}</span>
+            <span>{formatterUtility(displayedSubtotal)}</span>
           </li>
           <li className="flex items-center justify-between">
             <span className={`${isPrinting ? "text-[10px]" : "text-[10px]"}`}>
@@ -237,12 +300,12 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
           </li>
           <li className="flex items-center justify-between">
             <span className="text-[10px]">Coupon Code</span>
-            <span>{couponCode || "—"}</span>
+            <span>{(currentPreview?.coupon_code ?? couponCode) || "—"}</span>
           </li>
-          {isPrinting && appliedDiscount !== null && (
+          {(isPrinting || currentPreview) && displayedDiscount !== null && (
             <li className="flex items-center justify-between">
               <span className="text-[10px]">Discount</span>
-              <span>{formatterUtility(appliedDiscount)}</span>
+              <span>{formatterUtility(displayedDiscount)}</span>
             </li>
           )}
         </div>
@@ -265,16 +328,52 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
               value={couponCode}
               maxLength={6}
               autoComplete="off"
-              disabled={isProcessing || cart.length === 0}
+              disabled={
+                isProcessing ||
+                previewOrderMutation.isPending ||
+                cart.length === 0
+              }
               onChange={(event) =>
                 setCouponCode(event.target.value.toUpperCase().slice(0, 6))
               }
-              className="h-10 w-full rounded-md border border-black/30 px-3 text-xs uppercase outline-none focus:border-primary disabled:bg-slate-100"
+              className="h-10 w-full rounded-md border border-black/30 px-3 text-xs uppercase outline-none focus:border-primary disabled:bg-slate-100 disabled:opacity-25 disabled:cursor-not-allowed"
               placeholder="Enter a 6-character coupon"
             />
             <p className="text-right text-[10px] text-slate-500">
               {couponCode.length}/6
             </p>
+            {normalizedCouponCode.length === 6 && !currentPreview && (
+              <button
+                type="button"
+                onClick={() => void handlePreviewOrder()}
+                disabled={
+                  isProcessing ||
+                  previewOrderMutation.isPending ||
+                  cart.length === 0
+                }
+                className="w-full rounded-md border border-primary px-3 h-10 text-xs font-medium text-primary transition hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {previewOrderMutation.isPending
+                  ? "Checking coupon..."
+                  : "Apply coupon"}
+              </button>
+            )}
+            {normalizedCouponCode.length === 6 &&
+              previewOrderMutation.error &&
+              !currentPreview && (
+                <p role="alert" className="text-xs text-red-600 text-center">
+                  {getErrorMessage(
+                    previewOrderMutation.error,
+                    "Could not validate this coupon",
+                  )}
+                </p>
+              )}
+            {currentPreview && (
+              <p className="text-xs font-medium text-green-700">
+                Coupon applied. You save{" "}
+                {formatterUtility(Number(currentPreview.discount))}.
+              </p>
+            )}
           </div>
         )}
 
@@ -340,11 +439,19 @@ const Cart: React.FC<CartProps> = ({ cart, handleClearCart }) => {
           <button
             title="Finish Order"
             type="button"
-            disabled={isProcessing}
+            disabled={
+              isProcessing ||
+              previewOrderMutation.isPending ||
+              (Boolean(normalizedCouponCode) && !currentPreview)
+            }
             className="bg-primary text-white mt-4 px-4 py-2 cursor-pointer rounded-md text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleConfirmAndPrint}
           >
-            {isProcessing ? "Processing..." : "Confirm and Print"}
+            {isProcessing
+              ? "Processing..."
+              : normalizedCouponCode && !currentPreview
+                ? "Apply coupon to continue"
+                : "Confirm and Print"}
           </button>
         </div>
       )}
